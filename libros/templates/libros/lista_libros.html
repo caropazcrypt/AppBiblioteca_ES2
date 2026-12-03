@@ -330,6 +330,23 @@
                     Registrar libro
                 </a>
 
+<<<<<<< Updated upstream
+=======
+                <!-- Cerrar sesión mediante POST -->
+                <form
+                    method="POST"
+                    action="{% url 'logout' %}"
+                    class="form-logout"
+                    onsubmit="sessionStorage.removeItem('access'); sessionStorage.removeItem('refresh');"
+                >
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn-logout">
+                        Cerrar sesión
+                    </button>
+                </form>
+
+>>>>>>> Stashed changes
             </div>
 
         </div>
@@ -371,6 +388,7 @@
             </div>
 
 
+<<<<<<< Updated upstream
 
             
 
@@ -468,6 +486,12 @@
                 {% endfor %}
 
 
+=======
+            <div class="libros" id="contenedor-libros">
+                <div class="sin-libros">
+                    Cargando libros...
+                </div>
+>>>>>>> Stashed changes
             </div>
 
 
@@ -486,6 +510,172 @@
     </footer>
 
 
+<<<<<<< Updated upstream
+=======
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            cargarLibros();
+        });
+
+        // Obtener un Access Token válido
+        async function obtenerAccessToken() {
+
+            let access = sessionStorage.getItem("access");
+            const refresh = sessionStorage.getItem("refresh");
+
+            if (!access || !refresh) {
+                cerrarSesionLocal();
+                return null;
+            }
+
+            // Comprobar si el Access Token todavía es válido
+            const verificacion = await fetch("/api/token/verify/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ token: access })
+            });
+
+            if (verificacion.ok) {
+                return access;
+            }
+
+            // Si expiró, solicitar uno nuevo
+            const respuesta = await fetch("/api/token/refresh/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ refresh: refresh })
+            });
+
+            if (!respuesta.ok) {
+                cerrarSesionLocal();
+                return null;
+            }
+
+            const datos = await respuesta.json();
+
+            sessionStorage.setItem("access", datos.access);
+
+            // Simple JWT rota el Refresh Token con nuestra configuración
+            if (datos.refresh) {
+                sessionStorage.setItem("refresh", datos.refresh);
+            }
+
+            return datos.access;
+        }
+
+        // Realizar solicitudes protegidas con JWT
+        async function solicitudProtegida(url, opciones = {}) {
+
+            const access = await obtenerAccessToken();
+
+            if (!access) {
+                return null;
+            }
+
+            const headers = {
+                ...(opciones.headers || {}),
+                "Authorization": `Bearer ${access}`,
+                "Content-Type": "application/json"
+            };
+
+            return await fetch(url, {
+                ...opciones,
+                headers
+            });
+        }
+
+        // Cargar libros desde la API
+        async function cargarLibros() {
+
+            const contenedor = document.getElementById("contenedor-libros");
+
+            try {
+
+                const respuesta = await solicitudProtegida(
+                    "/api/libros/",
+                    {
+                        method: "GET"
+                    }
+                );
+
+                if (!respuesta) {
+                    return;
+                }
+
+                if (respuesta.status === 401 || respuesta.status === 403) {
+                    contenedor.innerHTML = `
+                        <div class="sin-libros">
+                            Tu sesión no está autorizada. Inicia sesión nuevamente.
+                        </div>`;
+                    return;
+                }
+
+                if (!respuesta.ok) {
+                    throw new Error("No se pudieron cargar los libros.");
+                }
+
+                const libros = await respuesta.json();
+
+                if (libros.length === 0) {
+                    contenedor.innerHTML = `
+                        <div class="sin-libros">
+                            No existen libros registrados.
+                        </div>`;
+                    return;
+                }
+
+                contenedor.innerHTML = libros.map(libro => `
+                    <div class="libro">
+                        <h2>${escaparHTML(libro.titulo)}</h2>
+                        <p><strong>Autor:</strong> ${escaparHTML(libro.autor)}</p>
+                        <p><strong>ISBN:</strong> ${escaparHTML(libro.isbn)}</p>
+                        <p><strong>Fecha de publicación:</strong> ${escaparHTML(libro.fecha_publicacion)}</p>
+                        <p><strong>Estado:</strong>
+                            ${libro.disponible
+                                ? '<span class="disponible">Disponible ✓</span>'
+                                : '<span class="no-disponible">No disponible</span>'}
+                        </p>
+                        <div class="botones">
+                            <a href="/editar/${libro.id}/" class="editar">✏ Editar</a>
+                            <a href="/eliminar/${libro.id}/" class="eliminar">🗑 Eliminar</a>
+                        </div>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+
+                console.error(error);
+
+                contenedor.innerHTML = `
+                    <div class="sin-libros">
+                        Error al conectar con la API.
+                    </div>`;
+            }
+        }
+
+        // Escapar contenido para evitar insertar HTML no confiable
+        function escaparHTML(valor) {
+            return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[caracter]);
+        }
+
+        // Limpiar tokens locales
+        function cerrarSesionLocal() {
+            sessionStorage.removeItem("access");
+            sessionStorage.removeItem("refresh");
+            window.location.href = "/login/";
+        }
+    </script>
+>>>>>>> Stashed changes
 </body>
 
 </html>

@@ -4,8 +4,14 @@ from datetime import date, datetime
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+<<<<<<< Updated upstream
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
+=======
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from rest_framework_simplejwt.authentication import JWTAuthentication
+from rest_framework.permissions import AllowAny, IsAuthenticated
+>>>>>>> Stashed changes
 
 def lista_libros(request):
     libros = Libro.objects.all()
@@ -60,6 +66,7 @@ def crear_libro(request):
         return redirect('lista_libros')
     return render(request, 'libros/crear_libro.html')
 
+<<<<<<< Updated upstream
 def editar_libro(request, id):
     libro = Libro.objects.get(id=id)
 
@@ -113,10 +120,107 @@ def eliminar_libro(request, id):
         return redirect('lista_libros')
         
     return render(request, 'libros/eliminar_libro.html', {'libro': libro})
+=======
+        return redirect("lista_libros")
+
+    return render(request, "libros/crear_libro.html")
+
+@login_required
+def editar_libro(request, id):
+    return render(request, "libros/editar_libro.html", {
+        "libro_id": id
+    })
+
+
+
+@login_required
+def eliminar_libro(request, id):
+    return render(request, "libros/eliminar_libro.html", {
+        "libro_id": id
+    })
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("lista_libros")
+
+    return render(request, "libros/login.html")
+
+
+
+class LoginAPIView(APIView):
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+
+        username = request.data.get("username")
+        password = request.data.get("password")
+
+        if not isinstance(username, str) or not isinstance(password, str):
+            return Response({
+                "error": "Usuario y contraseña son obligatorios."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        usuario = authenticate(
+            username=username,
+            password=password
+        )
+
+        if usuario is None:
+            return Response({
+                "error": "Credenciales incorrectas."
+            }, status=status.HTTP_401_UNAUTHORIZED)
+
+        # Mantener temporalmente la sesión para las vistas HTML
+        login(request, usuario)
+
+        # Generar JWT
+        refresh = RefreshToken.for_user(usuario)
+
+        return Response({
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+            "usuario": usuario.username
+        }, status=status.HTTP_200_OK)
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect("login")
+
+class LogoutAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        refresh_token = request.data.get("refresh")
+
+        if not refresh_token:
+            return Response({
+                "error": "El Refresh Token es obligatorio."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+            return Response({
+                "mensaje": "Sesión cerrada correctamente."
+            }, status=status.HTTP_200_OK)
+
+        except TokenError:
+            return Response({
+                "error": "El Refresh Token es inválido o ya fue revocado."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+
+>>>>>>> Stashed changes
 
 class LibrosApiView(APIView):
 
-    authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -224,7 +328,6 @@ class LibrosApiView(APIView):
     
 class LibroDetalleApiView(APIView):
 
-    authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, id):
@@ -335,4 +438,9 @@ class LibroDetalleApiView(APIView):
 
         return Response(
             status=status.HTTP_204_NO_CONTENT
+<<<<<<< Updated upstream
         )
+=======
+        )
+
+>>>>>>> Stashed changes
