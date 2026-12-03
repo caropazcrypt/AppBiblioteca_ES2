@@ -32,11 +32,11 @@ def validar_libro(titulo, autor, isbn, fecha_publicacion):
     if not titulo or not autor or not isbn or not fecha_publicacion:
         return None, "Todos los campos son obligatorios."
 
-    if len(titulo) > 200:
-        return None, "El título no puede superar los 200 caracteres."
+    if len(titulo) > 50:
+        return None, "El título no puede superar los 50 caracteres."
 
-    if len(autor) > 150:
-        return None, "El autor no puede superar los 150 caracteres."
+    if len(autor) > 50:
+        return None, "El autor no puede superar los 50 caracteres."
 
     if not any(letra.isalpha() for letra in autor):
         return None, "El nombre del autor debe contener al menos una letra."
