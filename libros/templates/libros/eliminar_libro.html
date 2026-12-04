@@ -1,11 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eliminar libro | Biblioteca</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,17 +14,13 @@
             --bg-page: #f3f4f6;
             --bg-card: #ffffff;
             --bg-dark: #141417;
-            --bg-dark-soft: #222227;
             --brand-red: #c8102e;
             --brand-red-hover: #a50d25;
             --brand-red-soft: #fef2f2;
             --brand-red-border: #fecaca;
             --text-main: #18181b;
-            --text-muted: #52525b;
             --text-subtle: #71717a;
             --border-color: #e4e4e7;
-            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-            --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
             --radius-md: 10px;
             --radius-lg: 14px;
         }
@@ -47,7 +42,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* BARRA DE NAVEGACIÓN */
         nav {
             background-color: var(--bg-dark);
             border-bottom: 3px solid var(--brand-red);
@@ -131,20 +125,14 @@
             cursor: pointer;
             padding: 8px 14px;
             box-shadow: 0 2px 8px rgba(200, 16, 46, 0.35);
-            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.15s ease;
         }
 
         .btn-logout:hover {
             background-color: var(--brand-red-hover);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(200, 16, 46, 0.45);
         }
 
-        .btn-logout:active {
-            transform: translateY(0);
-        }
-
-        /* CONTENIDO PRINCIPAL */
         main {
             flex: 1;
             display: flex;
@@ -179,7 +167,7 @@
             background-color: var(--bg-card);
             border-radius: var(--radius-lg);
             border: 1px solid var(--border-color);
-            box-shadow: var(--shadow-md);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
             overflow: hidden;
         }
 
@@ -204,8 +192,7 @@
             font-family: "Playfair Display", Georgia, serif;
             font-size: 27px;
             font-weight: 700;
-            margin: 0 0 6px 0;
-            letter-spacing: 0.2px;
+            margin: 0 0 6px;
         }
 
         .tarjeta-header p {
@@ -218,7 +205,6 @@
             padding: 28px 32px 32px;
         }
 
-        /* CUADRO DE ADVERTENCIA */
         .aviso-eliminar {
             display: flex;
             align-items: flex-start;
@@ -257,7 +243,6 @@
             font-weight: 600;
         }
 
-        /* RESUMEN DEL LIBRO A ELIMINAR */
         .resumen-libro {
             background-color: #fafafa;
             border: 1px solid var(--border-color);
@@ -288,7 +273,6 @@
             overflow-wrap: break-word;
         }
 
-        /* BOTONES */
         .acciones-form {
             display: flex;
             gap: 12px;
@@ -312,17 +296,17 @@
             font-weight: 600;
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(200, 16, 46, 0.3);
-            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.15s ease;
         }
 
-        .btn-eliminar:hover {
+        .btn-eliminar:hover:not(:disabled) {
             background-color: var(--brand-red-hover);
             transform: translateY(-1px);
-            box-shadow: 0 6px 18px rgba(200, 16, 46, 0.4);
         }
 
-        .btn-eliminar:active {
-            transform: translateY(0);
+        .btn-eliminar:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .btn-volver {
@@ -338,15 +322,20 @@
             border-radius: var(--radius-md);
             font-size: 14px;
             font-weight: 600;
-            transition: background-color 0.2s ease, border-color 0.2s ease;
+            transition: background-color 0.2s ease;
         }
 
         .btn-volver:hover {
             background-color: #e4e4e7;
-            border-color: #d4d4d8;
         }
 
-        /* FOOTER */
+        #mensaje {
+            text-align: center;
+            font-weight: 600;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
         footer {
             background-color: var(--bg-dark);
             color: #a1a1aa;
@@ -356,7 +345,6 @@
             border-top: 1px solid #27272a;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 640px) {
             .navbar {
                 flex-direction: column;
@@ -389,10 +377,8 @@
 </head>
 
 <body>
-
     <nav>
         <div class="navbar">
-
             <a href="{% url 'lista_libros' %}" class="logo">
                 <span class="logo-badge" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -404,20 +390,10 @@
             </a>
 
             <div class="menu">
-                <a href="{% url 'lista_libros' %}">
-                    Libros
-                </a>
+                <a href="{% url 'lista_libros' %}">Libros</a>
+                <a href="{% url 'crear_libro' %}">Registrar libro</a>
 
-                <a href="{% url 'crear_libro' %}">
-                    Registrar libro
-                </a>
-
-                <form
-                    method="POST"
-                    action="{% url 'logout' %}"
-                    class="form-logout"
-                    onsubmit="sessionStorage.removeItem('token');"
-                >
+                <form method="POST" action="{% url 'logout' %}" class="form-logout" onsubmit="sessionStorage.removeItem('access');">
                     {% csrf_token %}
                     <button type="submit" class="btn-logout">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -429,13 +405,11 @@
                     </button>
                 </form>
             </div>
-
         </div>
     </nav>
 
     <main>
         <div class="contenedor-eliminar">
-
             <a href="{% url 'lista_libros' %}" class="migas">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -460,7 +434,7 @@
                             </svg>
                         </span>
                         <div>
-                            <p>¿Estás seguro que deseas eliminar el libro <strong>"{{ libro.titulo }}"</strong>?</p>
+                            <p id="confirmacion">Cargando información del libro...</p>
                             <p class="nota-irreversible">Esta acción es permanente y no se puede deshacer.</p>
                         </div>
                     </div>
@@ -468,23 +442,22 @@
                     <div class="resumen-libro">
                         <div class="resumen-fila">
                             <span>Título:</span>
-                            <strong>{{ libro.titulo }}</strong>
+                            <strong id="tituloLibro">Cargando...</strong>
                         </div>
                         <div class="resumen-fila">
                             <span>Autor:</span>
-                            <strong>{{ libro.autor }}</strong>
+                            <strong id="autorLibro">Cargando...</strong>
                         </div>
                         <div class="resumen-fila">
                             <span>ISBN:</span>
-                            <strong>{{ libro.isbn }}</strong>
+                            <strong id="isbnLibro">Cargando...</strong>
                         </div>
                     </div>
 
-                    <form method="POST">
-                        {% csrf_token %}
+                    <form id="formEliminar">
                         <div class="acciones-form">
                             <a href="{% url 'lista_libros' %}" class="btn-volver">Cancelar</a>
-                            <button type="submit" class="btn-eliminar">
+                            <button type="submit" class="btn-eliminar" id="btnEliminar" disabled>
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <polyline points="3 6 5 6 21 6"></polyline>
                                     <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
@@ -495,9 +468,10 @@
                             </button>
                         </div>
                     </form>
+
+                    <p id="mensaje" role="status" aria-live="polite"></p>
                 </div>
             </div>
-
         </div>
     </main>
 
@@ -505,6 +479,216 @@
         Sistema de Biblioteca · Proyecto Django
     </footer>
 
-</body>
+    <script>
+        const libroId = "{{ libro_id }}";
 
+        const formulario = document.getElementById("formEliminar");
+        const confirmacion = document.getElementById("confirmacion");
+        const boton = document.getElementById("btnEliminar");
+        const mensaje = document.getElementById("mensaje");
+
+        async function renovarAccessToken() {
+            try {
+                const respuesta = await fetch("/api/token/refresh/", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                });
+
+                if (!respuesta.ok) {
+                    return null;
+                }
+
+                const datos = await respuesta.json();
+
+                if (!datos.access) {
+                    return null;
+                }
+
+                sessionStorage.setItem("access", datos.access);
+                return datos.access;
+            } catch (error) {
+                console.error("Error al renovar el token:", error);
+                return null;
+            }
+        }
+
+        async function obtenerAccessToken() {
+            let access = sessionStorage.getItem("access");
+
+            if (!access) {
+                return await renovarAccessToken();
+            }
+
+            try {
+                const respuesta = await fetch("/api/token/verify/", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        token: access
+                    })
+                });
+
+                if (respuesta.ok) {
+                    return access;
+                }
+
+                return await renovarAccessToken();
+            } catch (error) {
+                console.error("Error al verificar el token:", error);
+                return await renovarAccessToken();
+            }
+        }
+
+        async function solicitudProtegida(url, opciones = {}) {
+            let access = await obtenerAccessToken();
+
+            if (!access) {
+                cerrarSesion();
+                return null;
+            }
+
+            const ejecutarSolicitud = token => fetch(url, {
+                ...opciones,
+                credentials: "same-origin",
+                headers: {
+                    ...(opciones.headers || {}),
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            let respuesta = await ejecutarSolicitud(access);
+
+            if (respuesta.status === 401) {
+                access = await renovarAccessToken();
+
+                if (!access) {
+                    cerrarSesion();
+                    return null;
+                }
+
+                respuesta = await ejecutarSolicitud(access);
+            }
+
+            if (respuesta.status === 401 || respuesta.status === 403) {
+                cerrarSesion();
+                return null;
+            }
+
+            return respuesta;
+        }
+
+        function cerrarSesion() {
+            sessionStorage.removeItem("access");
+            window.location.replace("/login/");
+        }
+
+        function escaparHTML(texto) {
+            return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[caracter]);
+        }
+
+        async function cargarLibro() {
+            try {
+                const respuesta = await solicitudProtegida(
+                    `/api/libros/${libroId}/`,
+                    { method: "GET" }
+                );
+
+                if (!respuesta) {
+                    return;
+                }
+
+                if (!respuesta.ok) {
+                    confirmacion.textContent = "No fue posible encontrar el libro seleccionado.";
+                    boton.disabled = true;
+                    return;
+                }
+
+                const libro = await respuesta.json();
+
+                confirmacion.innerHTML = `¿Estás seguro que deseas eliminar el libro <strong>"${escaparHTML(libro.titulo)}"</strong>?`;
+
+                document.getElementById("tituloLibro").textContent = libro.titulo;
+                document.getElementById("autorLibro").textContent = libro.autor;
+                document.getElementById("isbnLibro").textContent = libro.isbn;
+
+                boton.disabled = false;
+            } catch (error) {
+                console.error(error);
+                confirmacion.textContent = "Error de conexión con el servidor.";
+                boton.disabled = true;
+            }
+        }
+
+        formulario.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            if (boton.disabled) {
+                return;
+            }
+
+            boton.disabled = true;
+            boton.textContent = "Eliminando...";
+            mensaje.textContent = "";
+
+            try {
+                const respuesta = await solicitudProtegida(
+                    `/api/libros/${libroId}/`,
+                    { method: "DELETE" }
+                );
+
+                if (!respuesta) {
+                    return;
+                }
+
+                if (respuesta.status === 204) {
+                    mensaje.style.color = "green";
+                    mensaje.textContent = "¡Libro eliminado correctamente!";
+                    confirmacion.textContent = "El libro fue eliminado exitosamente.";
+                    boton.textContent = "Eliminado";
+
+                    setTimeout(() => {
+                        window.location.replace("/");
+                    }, 1000);
+
+                    return;
+                }
+
+                let datos = {};
+
+                try {
+                    datos = await respuesta.json();
+                } catch (error) {
+                    datos = {};
+                }
+
+                mensaje.style.color = "red";
+                mensaje.textContent = datos.error || "No fue posible eliminar el libro.";
+
+                boton.disabled = false;
+                boton.textContent = "Sí, eliminar libro";
+            } catch (error) {
+                console.error(error);
+                mensaje.style.color = "red";
+                mensaje.textContent = "Error de conexión con el servidor.";
+                boton.disabled = false;
+                boton.textContent = "Sí, eliminar libro";
+            }
+        });
+
+        cargarLibro();
+    </script>
+</body>
 </html>

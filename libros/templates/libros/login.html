@@ -1,21 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar sesión | Biblioteca</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <style>
         :root {
             --bg-page: #f3f4f6;
             --bg-card: #ffffff;
             --bg-dark: #141417;
-            --bg-dark-soft: #222227;
             --brand-red: #c8102e;
             --brand-red-hover: #a50d25;
             --brand-red-soft: #fef2f2;
@@ -24,7 +21,6 @@
             --success-border: #a7f3d0;
             --success-text: #047857;
             --text-main: #18181b;
-            --text-muted: #52525b;
             --text-subtle: #71717a;
             --border-color: #e4e4e7;
             --shadow-md: 0 18px 42px rgba(15, 23, 42, 0.1);
@@ -32,7 +28,7 @@
             --radius-lg: 16px;
         }
 
-        *, *::before, *::after {
+        * {
             box-sizing: border-box;
         }
 
@@ -51,7 +47,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* BARRA SUPERIOR */
         nav {
             background-color: var(--bg-dark);
             border-bottom: 4px solid var(--brand-red);
@@ -91,7 +86,6 @@
             box-shadow: 0 4px 14px rgba(200, 16, 46, 0.45);
         }
 
-        /* CONTENEDOR CENTRADO */
         main {
             flex: 1;
             display: flex;
@@ -131,7 +125,7 @@
             font-family: "Playfair Display", Georgia, serif;
             font-size: 32px;
             font-weight: 700;
-            margin: 0 0 8px 0;
+            margin: 0 0 8px;
             letter-spacing: 0.2px;
         }
 
@@ -224,7 +218,6 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
         .btn-toggle-pass:hover {
@@ -249,32 +242,22 @@
             border-radius: var(--radius-md);
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(200, 16, 46, 0.32);
-            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
-        .btn-ingresar:hover {
+        .btn-ingresar:hover:not(:disabled) {
             background-color: var(--brand-red-hover);
             box-shadow: 0 6px 18px rgba(200, 16, 46, 0.42);
             transform: translateY(-1px);
         }
 
-        .btn-ingresar:active {
-            transform: translateY(0);
-        }
-
         .btn-ingresar:disabled {
             opacity: 0.7;
             cursor: wait;
-            transform: none;
-        }
-
-        .btn-ingresar:focus-visible {
-            outline: 3px solid rgba(200, 16, 46, 0.4);
-            outline-offset: 2px;
         }
 
         #mensaje {
-            margin: 20px 0 0 0;
+            margin: 20px 0 0;
             padding: 14px 16px;
             border-radius: var(--radius-md);
             font-size: 14.5px;
@@ -302,7 +285,6 @@
             border-left: 4px solid var(--brand-red);
         }
 
-        /* FOOTER */
         footer {
             background-color: var(--bg-dark);
             color: #a1a1aa;
@@ -341,9 +323,7 @@
         }
     </style>
 </head>
-
 <body>
-
     <nav>
         <div class="navbar">
             <span class="logo">
@@ -376,14 +356,7 @@
                                     <circle cx="12" cy="7" r="4"></circle>
                                 </svg>
                             </span>
-                            <input
-                                type="text"
-                                id="username"
-                                name="username"
-                                placeholder="Ingresa tu usuario"
-                                autocomplete="username"
-                                required
-                            >
+                            <input type="text" id="username" name="username" placeholder="Ingresa tu usuario" autocomplete="username" required>
                         </div>
                     </div>
 
@@ -396,21 +369,8 @@
                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                                 </svg>
                             </span>
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                placeholder="Ingresa tu contraseña"
-                                autocomplete="current-password"
-                                required
-                            >
-                            <button
-                                type="button"
-                                id="btnTogglePass"
-                                class="btn-toggle-pass"
-                                title="Mostrar contraseña"
-                                aria-label="Mostrar contraseña"
-                            >
+                            <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                            <button type="button" id="btnTogglePass" class="btn-toggle-pass" title="Mostrar contraseña" aria-label="Mostrar contraseña">
                                 <svg id="iconoOjo" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                     <circle cx="12" cy="12" r="3"></circle>
@@ -439,55 +399,68 @@
     </footer>
 
     <script>
-        const formulario = document.getElementById('formLogin');
-        const mensaje = document.getElementById('mensaje');
-        const btnIngresar = document.getElementById('btnIngresar');
-        const inputPassword = document.getElementById('password');
-        const btnTogglePass = document.getElementById('btnTogglePass');
+        const formulario = document.getElementById("formLogin");
+        const mensaje = document.getElementById("mensaje");
+        const btnIngresar = document.getElementById("btnIngresar");
+        const inputPassword = document.getElementById("password");
+        const btnTogglePass = document.getElementById("btnTogglePass");
 
-        btnTogglePass.addEventListener('click', function () {
-            const esPassword = inputPassword.type === 'password';
-            inputPassword.type = esPassword ? 'text' : 'password';
-            btnTogglePass.setAttribute('aria-label', esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
-            btnTogglePass.setAttribute('title', esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        btnTogglePass.addEventListener("click", function () {
+            const esPassword = inputPassword.type === "password";
+            inputPassword.type = esPassword ? "text" : "password";
+            btnTogglePass.setAttribute("aria-label", esPassword ? "Ocultar contraseña" : "Mostrar contraseña");
+            btnTogglePass.setAttribute("title", esPassword ? "Ocultar contraseña" : "Mostrar contraseña");
         });
 
-        formulario.addEventListener('submit', async function (event) {
+        formulario.addEventListener("submit", async function (event) {
             event.preventDefault();
-            const username = document.getElementById('username').value;
+
+            const username = document.getElementById("username").value.trim();
             const password = inputPassword.value;
 
-            mensaje.textContent = '';
-            mensaje.className = '';
+            mensaje.textContent = "";
+            mensaje.className = "";
             btnIngresar.disabled = true;
 
             try {
-                const respuesta = await fetch('/libros/api/login/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: username, password: password })
+                const respuesta = await fetch("/api/login/", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
                 });
 
                 const datos = await respuesta.json();
 
-                if (respuesta.ok) {
-                    sessionStorage.setItem('token', datos.token);
-                    mensaje.textContent = 'Inicio de sesión correcto';
-                    mensaje.className = 'exito';
-                    window.location.href = '/libros/';
-                } else {
-                    mensaje.textContent = datos.error || 'Error al iniciar sesión';
-                    mensaje.className = 'error';
-                    btnIngresar.disabled = false;
+                if (!respuesta.ok) {
+                    throw new Error(datos.error || "Error al iniciar sesión.");
                 }
+
+                if (!datos.access) {
+                    throw new Error("El servidor no entregó el token de acceso.");
+                }
+
+                sessionStorage.setItem("access", datos.access);
+
+                mensaje.textContent = "Inicio de sesión correcto";
+                mensaje.className = "exito";
+
+                window.location.replace("/");
+
             } catch (error) {
-                mensaje.textContent = 'No se pudo conectar con el servidor. Intenta nuevamente.';
-                mensaje.className = 'error';
+                sessionStorage.removeItem("access");
+                mensaje.textContent = error.message || "No se pudo conectar con el servidor. Intenta nuevamente.";
+                mensaje.className = "error";
+
+            } finally {
                 btnIngresar.disabled = false;
             }
         });
     </script>
-
 </body>
-
 </html>
