@@ -1,20 +1,24 @@
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar libro</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background-color: #f8f9fa; 
+            background-color: #f8f9fa;
             color: #333333;
             margin: 0;
             padding: 20px;
         }
+
         h1 {
             font-family: Georgia, "Times New Roman", serif;
             color: #1a1a1a;
@@ -22,74 +26,87 @@
             font-size: 32px;
             margin-bottom: 30px;
         }
+
         form {
             background-color: white;
             padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             max-width: 500px;
             margin: 0 auto 40px auto;
-            border-top: 5px solid #cc0000; 
+            border-top: 5px solid #cc0000;
         }
-        label { 
-            font-weight: bold; 
-            color: #1a1a1a; 
-            display: block; 
-            margin-top: 15px; 
+
+        label {
+            font-weight: bold;
+            color: #1a1a1a;
+            display: block;
+            margin-top: 15px;
         }
-        input[type="text"], input[type="date"] {
-            width: 100%; 
-            padding: 10px; 
+
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 10px;
             margin-top: 8px;
-            border: 1px solid #ccc; 
-            border-radius: 5px; 
-            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
             font-size: 15px;
         }
+
         p {
-            text-align: center; 
-            font-size: 16px; 
+            text-align: center;
+            font-size: 16px;
             margin-bottom: 20px;
         }
-        /* Botón rojo institucional */
+
         button {
-            background-color: #cc0000; 
-            color: white; 
+            background-color: #cc0000;
+            color: white;
             padding: 12px 20px;
-            border: none; 
-            border-radius: 5px; 
-            width: 100%; 
+            border: none;
+            border-radius: 5px;
+            width: 100%;
             font-size: 16px;
-            margin-top: 25px; 
-            cursor: pointer; 
-            transition: background-color 0.3s; 
+            margin-top: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s;
             font-weight: bold;
         }
-        button:hover { 
+
+        button:hover:not(:disabled) {
             background-color: #990000;
         }
-        a { 
-            display: block; 
-            text-align: center; 
-            margin-top: 20px; 
-            color: #1a1a1a; 
-            text-decoration: none; 
-            font-weight: bold; 
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
-        a:hover { 
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1a1a1a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
             color: #cc0000;
-<<<<<<< Updated upstream
-            text-decoration: underline; 
-    }
-    
-</style>
-=======
             text-decoration: underline;
         }
 
         .confirmacion {
             text-align: center;
             display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            margin: 0 auto 40px auto;
+            border-top: 5px solid #cc0000;
         }
 
         .confirmacion h2 {
@@ -117,86 +134,33 @@
             margin-top: 12px;
         }
     </style>
->>>>>>> Stashed changes
 </head>
 
 <body>
-
-<<<<<<< Updated upstream
-    <h1>Editar libro</h1>
-    {% if error %}
-    <p style="color: red;">{{ error }}</p>
-    {% endif %}
-
-    <form method="POST">
-        {% csrf_token %}
-=======
     <h1 id="tituloPagina">Editar libro</h1>
 
-    <p id="mensaje"></p>
+    <p id="mensaje" role="status" aria-live="polite"></p>
 
     <form id="formEditar">
->>>>>>> Stashed changes
+        <label for="titulo">Título:</label>
+        <input type="text" name="titulo" id="titulo" maxlength="200" required>
 
-        <label>Título:</label>
-        <input
-            type="text"
-            name="titulo"
-            id="titulo"
-            required
-        >
+        <label for="autor">Autor:</label>
+        <input type="text" name="autor" id="autor" maxlength="150" required>
 
-        <br><br>
+        <label for="isbn">ISBN:</label>
+        <input type="text" name="isbn" id="isbn" maxlength="13" required>
 
-        <label>Autor:</label>
-        <input
-            type="text"
-            name="autor"
-            id="autor"
-            required
-        >
+        <label for="fecha_publicacion">Fecha de publicación:</label>
+        <input type="date" name="fecha_publicacion" id="fecha_publicacion" required>
 
-        <br><br>
-
-        <label>ISBN:</label>
-        <input
-            type="text"
-            name="isbn"
-            id="isbn"
-            required
-        >
-
-        <br><br>
-
-        <label>Fecha de publicación:</label>
-        <input
-            type="date"
-            name="fecha_publicacion"
-            id="fecha_publicacion"
-            required
-        >
-
-        <br><br>
-
-        <label>Disponible:</label>
-        <input
-            type="checkbox"
-            name="disponible"
-            id="disponible"
-        >
-
-        <br><br>
+        <label for="disponible">Disponible:</label>
+        <input type="checkbox" name="disponible" id="disponible">
 
         <button type="submit">Guardar cambios</button>
-
     </form>
 
-<<<<<<< Updated upstream
-    <br>
-=======
-
     <div class="confirmacion" id="confirmacion">
-
         <h2>Confirmar cambios</h2>
 
         <p>
@@ -212,89 +176,100 @@
             Sí, guardar cambios
         </button>
 
-        <button type="button"
-                class="boton-cancelar"
-                id="btnCancelar">
+        <button type="button" class="boton-cancelar" id="btnCancelar">
             Cancelar
         </button>
-
     </div>
->>>>>>> Stashed changes
 
     <a href="{% url 'lista_libros' %}">
         Volver al listado
     </a>
 
-<<<<<<< Updated upstream
-=======
-
     <script>
-
         const libroId = "{{ libro_id }}";
 
         const formulario = document.getElementById("formEditar");
         const confirmacion = document.getElementById("confirmacion");
         const tituloPagina = document.getElementById("tituloPagina");
         const mensaje = document.getElementById("mensaje");
-
         const botonGuardar = formulario.querySelector('button[type="submit"]');
 
         let tituloOriginal = "";
         let isbnOriginal = "";
         let guardando = false;
 
-        // Renovar Access Token
         async function renovarAccessToken() {
-
-            const refresh = sessionStorage.getItem("refresh");
-
-            if (!refresh) {
-                cerrarSesion();
-                return null;
-            }
-
             try {
                 const respuesta = await fetch("/api/token/refresh/", {
                     method: "POST",
+                    credentials: "same-origin",
                     headers: {
                         "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ refresh })
+                    }
                 });
 
                 if (!respuesta.ok) {
-                    cerrarSesion();
                     return null;
                 }
 
                 const datos = await respuesta.json();
 
-                sessionStorage.setItem("access", datos.access);
-
-                if (datos.refresh) {
-                    sessionStorage.setItem("refresh", datos.refresh);
+                if (!datos.access) {
+                    return null;
                 }
+
+                sessionStorage.setItem("access", datos.access);
 
                 return datos.access;
 
             } catch (error) {
-                console.error(error);
+                console.error("Error al renovar el token:", error);
                 return null;
             }
         }
 
-        // Solicitudes protegidas con JWT
-        async function solicitudProtegida(url, opciones = {}) {
-
+        async function obtenerAccessToken() {
             let access = sessionStorage.getItem("access");
+
+            if (!access) {
+                return await renovarAccessToken();
+            }
+
+            try {
+                const respuesta = await fetch("/api/token/verify/", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        token: access
+                    })
+                });
+
+                if (respuesta.ok) {
+                    return access;
+                }
+
+                return await renovarAccessToken();
+
+            } catch (error) {
+                console.error("Error al verificar el token:", error);
+                return await renovarAccessToken();
+            }
+        }
+
+        async function solicitudProtegida(url, opciones = {}) {
+            let access = await obtenerAccessToken();
 
             if (!access) {
                 cerrarSesion();
                 return null;
             }
 
-            const ejecutarSolicitud = (token) => fetch(url, {
+            const ejecutarSolicitud = token => fetch(url, {
                 ...opciones,
+                credentials: "same-origin",
                 headers: {
                     ...(opciones.headers || {}),
                     "Authorization": `Bearer ${token}`,
@@ -305,37 +280,39 @@
             let respuesta = await ejecutarSolicitud(access);
 
             if (respuesta.status === 401) {
-
                 access = await renovarAccessToken();
 
                 if (!access) {
+                    cerrarSesion();
                     return null;
                 }
 
                 respuesta = await ejecutarSolicitud(access);
             }
 
+            if (respuesta.status === 401 || respuesta.status === 403) {
+                cerrarSesion();
+                return null;
+            }
+
             return respuesta;
         }
 
-        // Cerrar sesión localmente
         function cerrarSesion() {
             sessionStorage.removeItem("access");
-            sessionStorage.removeItem("refresh");
-            window.location.href = "/login/";
+            window.location.replace("/login/");
         }
 
-        // Cargar información del libro mediante GET
         async function cargarLibro() {
-
             try {
-
                 const respuesta = await solicitudProtegida(
                     `/api/libros/${libroId}/`,
                     { method: "GET" }
                 );
 
-                if (!respuesta) return;
+                if (!respuesta) {
+                    return;
+                }
 
                 if (!respuesta.ok) {
                     mensaje.textContent = "No fue posible cargar el libro.";
@@ -349,15 +326,13 @@
                 formulario.elements["titulo"].value = libro.titulo;
                 formulario.elements["autor"].value = libro.autor;
                 formulario.elements["isbn"].value = libro.isbn;
-                formulario.elements["fecha_publicacion"].value =
-                    libro.fecha_publicacion;
+                formulario.elements["fecha_publicacion"].value = libro.fecha_publicacion;
                 formulario.elements["disponible"].checked = libro.disponible;
 
                 tituloOriginal = libro.titulo;
                 isbnOriginal = libro.isbn;
 
             } catch (error) {
-
                 console.error(error);
                 mensaje.textContent = "Error de conexión con el servidor.";
                 mensaje.style.color = "red";
@@ -365,12 +340,12 @@
             }
         }
 
-        // Validar cambios antes de guardar
         formulario.addEventListener("submit", function(event) {
-
             event.preventDefault();
 
-            if (guardando) return;
+            if (guardando || !formulario.reportValidity()) {
+                return;
+            }
 
             const tituloNuevo = formulario.elements["titulo"].value.trim();
             const isbnNuevo = formulario.elements["isbn"].value.trim();
@@ -388,44 +363,38 @@
             guardarCambios();
         });
 
-        // Confirmar cambios
-        document.getElementById("btnConfirmar").addEventListener(
-            "click", function() {
-                confirmacion.style.display = "none";
-                guardarCambios();
-            }
-        );
+        document.getElementById("btnConfirmar").addEventListener("click", function() {
+            confirmacion.style.display = "none";
+            guardarCambios();
+        });
 
-        // Cancelar confirmación
-        document.getElementById("btnCancelar").addEventListener(
-            "click", function() {
-                tituloPagina.textContent = "Editar libro";
-                confirmacion.style.display = "none";
-                formulario.style.display = "block";
-            }
-        );
+        document.getElementById("btnCancelar").addEventListener("click", function() {
+            tituloPagina.textContent = "Editar libro";
+            confirmacion.style.display = "none";
+            formulario.style.display = "block";
+        });
 
-        // Actualizar libro mediante PUT
         async function guardarCambios() {
-
-            if (guardando) return;
+            if (guardando) {
+                return;
+            }
 
             guardando = true;
             botonGuardar.disabled = true;
             botonGuardar.textContent = "Guardando...";
+            mensaje.textContent = "";
 
             const libro = {
                 titulo: formulario.elements["titulo"].value.trim(),
                 autor: formulario.elements["autor"].value.trim(),
                 isbn: formulario.elements["isbn"].value.trim(),
-                fecha_publicacion:
-                    formulario.elements["fecha_publicacion"].value,
-                disponible:
-                    formulario.elements["disponible"].checked
+                fecha_publicacion: formulario.elements["fecha_publicacion"].value,
+                disponible: formulario.elements["disponible"].checked
             };
 
-            try {
+            let actualizado = false;
 
+            try {
                 const respuesta = await solicitudProtegida(
                     `/api/libros/${libroId}/`,
                     {
@@ -434,53 +403,51 @@
                     }
                 );
 
-                if (!respuesta) return;
-
-                const datos = await respuesta.json();
+                if (!respuesta) {
+                    return;
+                }
 
                 if (!respuesta.ok) {
+                    const datos = await respuesta.json();
 
                     mensaje.textContent =
                         datos.error || "No se pudieron guardar los cambios.";
 
                     mensaje.style.color = "red";
-
-                    guardando = false;
-                    botonGuardar.disabled = false;
-                    botonGuardar.textContent = "Guardar cambios";
                     formulario.style.display = "block";
                     tituloPagina.textContent = "Editar libro";
+                    confirmacion.style.display = "none";
 
                     return;
                 }
 
+                actualizado = true;
                 mensaje.textContent = "¡Libro actualizado correctamente!";
                 mensaje.style.color = "green";
+                botonGuardar.textContent = "Cambios guardados";
 
                 setTimeout(() => {
-                    window.location.href = "/";
+                    window.location.replace("/");
                 }, 1000);
 
             } catch (error) {
-
                 console.error(error);
-
                 mensaje.textContent = "Error de conexión con el servidor.";
                 mensaje.style.color = "red";
+                formulario.style.display = "block";
+                tituloPagina.textContent = "Editar libro";
+                confirmacion.style.display = "none";
 
-                guardando = false;
-                botonGuardar.disabled = false;
-                botonGuardar.textContent = "Guardar cambios";
+            } finally {
+                if (!actualizado) {
+                    guardando = false;
+                    botonGuardar.disabled = false;
+                    botonGuardar.textContent = "Guardar cambios";
+                }
             }
         }
 
-        // Inicializar
         cargarLibro();
-
-
     </script>
-
->>>>>>> Stashed changes
 </body>
-
 </html>

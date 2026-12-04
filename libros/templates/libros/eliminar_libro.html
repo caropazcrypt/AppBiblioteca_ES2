@@ -7,6 +7,10 @@
     <title>Eliminar libro</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background-color: #f8f9fa;
@@ -27,7 +31,7 @@
             background-color: white;
             padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             max-width: 500px;
             margin: 0 auto 20px auto;
             border-top: 5px solid #cc0000;
@@ -54,8 +58,13 @@
             font-weight: bold;
         }
 
-        button:hover {
+        button:hover:not(:disabled) {
             background-color: #990000;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         a {
@@ -80,29 +89,23 @@
 </head>
 
 <body>
-
     <h1>Eliminar libro</h1>
 
     <form id="formEliminar">
-
-        <p id="confirmacion">
-            Cargando información del libro...
-        </p>
+        <p id="confirmacion">Cargando información del libro...</p>
 
         <button type="submit" id="btnEliminar" disabled>
             Sí, eliminar
         </button>
-
     </form>
 
-    <p id="mensaje"></p>
+    <p id="mensaje" role="status" aria-live="polite"></p>
 
     <a href="{% url 'lista_libros' %}">
         Volver al listado
     </a>
 
     <script>
-
         const libroId = "{{ libro_id }}";
 
         const formulario = document.getElementById("formEliminar");
@@ -110,58 +113,78 @@
         const boton = document.getElementById("btnEliminar");
         const mensaje = document.getElementById("mensaje");
 
-        // Renovar Access Token
         async function renovarAccessToken() {
-
-            const refresh = sessionStorage.getItem("refresh");
-
-            if (!refresh) {
-                cerrarSesion();
-                return null;
-            }
-
             try {
                 const respuesta = await fetch("/api/token/refresh/", {
                     method: "POST",
+                    credentials: "same-origin",
                     headers: {
                         "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ refresh })
+                    }
                 });
 
                 if (!respuesta.ok) {
-                    cerrarSesion();
                     return null;
                 }
 
                 const datos = await respuesta.json();
 
-                sessionStorage.setItem("access", datos.access);
-
-                if (datos.refresh) {
-                    sessionStorage.setItem("refresh", datos.refresh);
+                if (!datos.access) {
+                    return null;
                 }
+
+                sessionStorage.setItem("access", datos.access);
 
                 return datos.access;
 
             } catch (error) {
-                console.error(error);
+                console.error("Error al renovar el token:", error);
                 return null;
             }
         }
 
-        // Solicitudes protegidas
-        async function solicitudProtegida(url, opciones = {}) {
-
+        async function obtenerAccessToken() {
             let access = sessionStorage.getItem("access");
+
+            if (!access) {
+                return await renovarAccessToken();
+            }
+
+            try {
+                const respuesta = await fetch("/api/token/verify/", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        token: access
+                    })
+                });
+
+                if (respuesta.ok) {
+                    return access;
+                }
+
+                return await renovarAccessToken();
+
+            } catch (error) {
+                console.error("Error al verificar el token:", error);
+                return await renovarAccessToken();
+            }
+        }
+
+        async function solicitudProtegida(url, opciones = {}) {
+            let access = await obtenerAccessToken();
 
             if (!access) {
                 cerrarSesion();
                 return null;
             }
 
-            const ejecutarSolicitud = (token) => fetch(url, {
+            const ejecutarSolicitud = token => fetch(url, {
                 ...opciones,
+                credentials: "same-origin",
                 headers: {
                     ...(opciones.headers || {}),
                     "Authorization": `Bearer ${token}`,
@@ -172,29 +195,31 @@
             let respuesta = await ejecutarSolicitud(access);
 
             if (respuesta.status === 401) {
-
                 access = await renovarAccessToken();
 
                 if (!access) {
+                    cerrarSesion();
                     return null;
                 }
 
                 respuesta = await ejecutarSolicitud(access);
             }
 
+            if (respuesta.status === 401 || respuesta.status === 403) {
+                cerrarSesion();
+                return null;
+            }
+
             return respuesta;
         }
 
-        // Limpiar sesión local
         function cerrarSesion() {
             sessionStorage.removeItem("access");
-            sessionStorage.removeItem("refresh");
-            window.location.href = "/login/";
+            window.location.replace("/login/");
         }
 
-        // Escapar texto recibido de la API
         function escaparHTML(texto) {
-            return String(texto).replace(/[&<>"']/g, caracter => ({
+            return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
                 "&": "&amp;",
                 "<": "&lt;",
                 ">": "&gt;",
@@ -203,17 +228,16 @@
             })[caracter]);
         }
 
-        // Cargar información del libro
         async function cargarLibro() {
-
             try {
-
                 const respuesta = await solicitudProtegida(
                     `/api/libros/${libroId}/`,
                     { method: "GET" }
                 );
 
-                if (!respuesta) return;
+                if (!respuesta) {
+                    return;
+                }
 
                 if (!respuesta.ok) {
                     confirmacion.textContent =
@@ -232,7 +256,6 @@
                 boton.disabled = false;
 
             } catch (error) {
-
                 console.error(error);
                 confirmacion.textContent =
                     "Error de conexión con el servidor.";
@@ -241,63 +264,70 @@
             }
         }
 
-        // Eliminar mediante DELETE
         formulario.addEventListener("submit", async function(event) {
-
             event.preventDefault();
+
+            if (boton.disabled) {
+                return;
+            }
 
             boton.disabled = true;
             boton.textContent = "Eliminando...";
+            mensaje.textContent = "";
 
             try {
-
                 const respuesta = await solicitudProtegida(
                     `/api/libros/${libroId}/`,
                     { method: "DELETE" }
                 );
 
-                if (!respuesta) return;
+                if (!respuesta) {
+                    return;
+                }
 
                 if (respuesta.status === 204) {
-
                     mensaje.style.color = "green";
                     mensaje.textContent = "¡Libro eliminado correctamente!";
 
                     confirmacion.textContent =
                         "El libro fue eliminado exitosamente.";
 
+                    boton.textContent = "Eliminado";
+
                     setTimeout(() => {
-                        window.location.href = "/";
+                        window.location.replace("/");
                     }, 1000);
 
-                } else {
-
-                    boton.disabled = false;
-                    boton.textContent = "Sí, eliminar";
-
-                    mensaje.style.color = "red";
-                    mensaje.textContent =
-                        "No fue posible eliminar el libro.";
+                    return;
                 }
 
-            } catch (error) {
+                let datos = {};
 
-                console.error(error);
+                try {
+                    datos = await respuesta.json();
+                } catch (error) {
+                    datos = {};
+                }
+
+                mensaje.style.color = "red";
+                mensaje.textContent =
+                    datos.error || "No fue posible eliminar el libro.";
 
                 boton.disabled = false;
                 boton.textContent = "Sí, eliminar";
 
+            } catch (error) {
+                console.error(error);
+
                 mensaje.style.color = "red";
                 mensaje.textContent = "Error de conexión con el servidor.";
+
+                boton.disabled = false;
+                boton.textContent = "Sí, eliminar";
             }
         });
 
-        // Inicializar
-        boton.disabled = true;
         cargarLibro();
-
-
     </script>
-
 </body>
 </html>
