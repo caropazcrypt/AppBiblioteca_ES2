@@ -4,103 +4,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar libro - Biblioteca</title>
+    <title>Registrar libro | Biblioteca</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* CONFIGURACIÓN GENERAL */
+        :root {
+            --bg-page: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-dark: #141417;
+            --bg-dark-soft: #222227;
+            --brand-red: #c8102e;
+            --brand-red-hover: #a50d25;
+            --brand-red-soft: #fef2f2;
+            --text-main: #18181b;
+            --text-muted: #52525b;
+            --text-subtle: #71717a;
+            --border-color: #e4e4e7;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: #f4f6f8;
+            font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+            background-color: var(--bg-page);
+            background-image: radial-gradient(circle at top right, rgba(200, 16, 46, 0.05), transparent 45%);
             margin: 0;
             padding: 0;
-            color: #252525;
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* BARRA DE NAVEGACIÓN */
         nav {
-            background-color: #18181b;
-            border-bottom: 4px solid #d71920;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            background-color: var(--bg-dark);
+            border-bottom: 3px solid var(--brand-red);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
         .navbar {
-            width: 85%;
-            max-width: 1200px;
-            min-height: 72px;
-            margin: auto;
+            width: 90%;
+            max-width: 1180px;
+            min-height: 70px;
+            margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 16px;
         }
 
         .logo {
             color: #ffffff;
             text-decoration: none;
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 24px;
-            font-weight: bold;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 8px;
-            letter-spacing: 0.3px;
+            gap: 10px;
+            letter-spacing: 0.2px;
         }
 
-        .logo span {
-            color: #d71920;
+        .logo-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--brand-red), #990c22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(200, 16, 46, 0.4);
         }
 
         .menu {
             display: flex;
-            gap: 14px;
+            gap: 8px;
             align-items: center;
         }
 
         .menu a {
-            color: #e4e4e7;
+            color: #d4d4d8;
             text-decoration: none;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             padding: 8px 14px;
-            border-radius: 6px;
+            border-radius: 8px;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         .menu a:hover {
-            background-color: rgba(255, 255, 255, 0.1);
+            background-color: rgba(255, 255, 255, 0.08);
             color: #ffffff;
         }
 
-        /* BOTÓN CERRAR SESIÓN */
+        .menu a.activo {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
         .form-logout {
-            margin: 0;
+            margin: 0 0 0 6px;
             padding: 0;
         }
 
         .btn-logout {
-            background-color: #d71920;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: var(--brand-red);
             color: #ffffff;
-            border: 1px solid #b5141a;
-            border-radius: 6px;
-            font-family: "Segoe UI", Arial, sans-serif;
-            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
-            padding: 9px 16px;
-            box-shadow: 0 2px 6px rgba(215, 25, 32, 0.35);
+            padding: 8px 14px;
+            box-shadow: 0 2px 8px rgba(200, 16, 46, 0.35);
             transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
         .btn-logout:hover {
-            background-color: #b01218;
+            background-color: var(--brand-red-hover);
             transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(215, 25, 32, 0.45);
+            box-shadow: 0 4px 12px rgba(200, 16, 46, 0.45);
         }
 
         .btn-logout:active {
@@ -113,46 +154,95 @@
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 45px 20px;
+            padding: 40px 20px 56px;
+        }
+
+        .contenedor-form {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .migas {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            transition: color 0.15s ease;
+        }
+
+        .migas:hover {
+            color: var(--brand-red);
         }
 
         .tarjeta-formulario {
             width: 100%;
-            max-width: 540px;
-            background-color: #ffffff;
-            padding: 36px 34px;
-            border-radius: 12px;
-            border: 1px solid #e5e7eb;
-            border-top: 4px solid #d71920;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
         }
 
-        h1 {
-            font-family: Georgia, "Times New Roman", serif;
-            color: #18181b;
-            text-align: center;
-            font-size: 30px;
-            margin: 0 0 8px 0;
+        .tarjeta-header {
+            background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+            color: #ffffff;
+            padding: 24px 32px;
+            position: relative;
         }
 
-        .subtitulo {
-            text-align: center;
-            color: #6b7280;
-            font-size: 15px;
-            margin: 0 0 26px 0;
+        .tarjeta-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--brand-red);
+        }
+
+        .tarjeta-header h1 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 27px;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            letter-spacing: 0.2px;
+        }
+
+        .tarjeta-header p {
+            margin: 0;
+            color: #d4d4d8;
+            font-size: 14px;
+        }
+
+        .tarjeta-body {
+            padding: 28px 32px 32px;
         }
 
         /* MENSAJE DE ERROR */
         .alerta-error {
-            background-color: #fee2e2;
-            color: #b91c1c;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background-color: var(--brand-red-soft);
+            color: #991b1b;
             border: 1px solid #fecaca;
-            padding: 12px 14px;
-            border-radius: 8px;
+            border-left: 4px solid var(--brand-red);
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
             font-size: 14px;
             font-weight: 500;
-            text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
+            line-height: 1.45;
+        }
+
+        .alerta-error svg {
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: var(--brand-red);
         }
 
         /* CAMPOS DEL FORMULARIO */
@@ -160,94 +250,152 @@
             margin-bottom: 18px;
         }
 
+        .campo-fila {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .label-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
         .campo label {
             display: block;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
-            color: #1f2937;
-            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .contador-chars {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-subtle);
+            transition: color 0.15s ease;
+        }
+
+        .contador-chars.limite {
+            color: var(--brand-red);
         }
 
         .campo input[type="text"],
         .campo input[type="date"] {
             width: 100%;
-            padding: 12px 14px;
+            padding: 11px 14px;
             font-family: inherit;
-            font-size: 15px;
-            color: #18181b;
-            background-color: #f9fafb;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
+            font-size: 14.5px;
+            color: var(--text-main);
+            background-color: #fafafa;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
+        .campo input[type="text"]::placeholder {
+            color: #a1a1aa;
+        }
+
         .campo input[type="text"]:hover,
         .campo input[type="date"]:hover {
-            border-color: #9ca3af;
+            border-color: #c4c4cc;
         }
 
         .campo input[type="text"]:focus,
         .campo input[type="date"]:focus {
             background-color: #ffffff;
-            border-color: #d71920;
-            box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.14);
+            border-color: var(--brand-red);
+            box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+        }
+
+        .ayuda-campo {
+            margin: 5px 0 0 0;
+            font-size: 12px;
+            color: var(--text-subtle);
         }
 
         /* CHECKBOX DISPONIBLE */
         .campo-checkbox {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             margin: 22px 0 26px 0;
-            padding: 12px 14px;
-            background-color: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+            padding: 14px 16px;
+            background-color: #fafafa;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .campo-checkbox:hover {
+            border-color: #c4c4cc;
+            background-color: #f4f4f5;
         }
 
         .campo-checkbox input[type="checkbox"] {
             width: 18px;
             height: 18px;
-            accent-color: #d71920;
+            accent-color: var(--brand-red);
             cursor: pointer;
             margin: 0;
+            flex-shrink: 0;
         }
 
-        .campo-checkbox label {
+        .checkbox-texto {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .checkbox-texto label {
             margin: 0;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 600;
-            color: #1f2937;
+            color: var(--text-main);
             cursor: pointer;
+        }
+
+        .checkbox-texto span {
+            font-size: 12.5px;
+            color: var(--text-subtle);
         }
 
         /* BOTONES */
         .acciones-form {
             display: flex;
-            flex-direction: column;
             gap: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f1f4;
         }
 
         .btn-guardar {
-            width: 100%;
-            padding: 13px 20px;
-            background-color: #d71920;
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background-color: var(--brand-red);
             color: #ffffff;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-md);
             font-family: inherit;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(215, 25, 32, 0.25);
+            box-shadow: 0 4px 14px rgba(200, 16, 46, 0.3);
             transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
         .btn-guardar:hover {
-            background-color: #b01218;
+            background-color: var(--brand-red-hover);
             transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(215, 25, 32, 0.35);
+            box-shadow: 0 6px 18px rgba(200, 16, 46, 0.4);
         }
 
         .btn-guardar:active {
@@ -255,54 +403,68 @@
         }
 
         .btn-volver {
-            display: block;
-            text-align: center;
-            padding: 11px 18px;
-            background-color: #f3f4f6;
-            color: #27272a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 18px;
+            background-color: #f4f4f5;
+            color: var(--text-main);
             text-decoration: none;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
             font-size: 14px;
             font-weight: 600;
-            transition: background-color 0.2s ease, color 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
         .btn-volver:hover {
-            background-color: #e5e7eb;
-            color: #18181b;
+            background-color: #e4e4e7;
+            border-color: #d4d4d8;
         }
 
         /* FOOTER */
         footer {
-            background-color: #18181b;
+            background-color: var(--bg-dark);
             color: #a1a1aa;
             text-align: center;
-            padding: 18px;
-            font-size: 14px;
+            padding: 20px;
+            font-size: 13.5px;
+            border-top: 1px solid #27272a;
         }
 
         /* RESPONSIVE */
-        @media (max-width: 768px) {
+        @media (max-width: 640px) {
             .navbar {
-                width: 92%;
                 flex-direction: column;
-                padding: 15px 0;
-                gap: 14px;
+                padding: 14px 0;
+                gap: 12px;
             }
 
             .menu {
-                gap: 10px;
                 flex-wrap: wrap;
                 justify-content: center;
             }
 
-            .tarjeta-formulario {
-                padding: 28px 22px;
+            .tarjeta-header {
+                padding: 22px 22px;
             }
 
-            h1 {
-                font-size: 26px;
+            .tarjeta-header h1 {
+                font-size: 24px;
+            }
+
+            .tarjeta-body {
+                padding: 22px;
+            }
+
+            .campo-fila {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .acciones-form {
+                flex-direction: column;
             }
         }
     </style>
@@ -314,7 +476,12 @@
         <div class="navbar">
 
             <a href="{% url 'lista_libros' %}" class="logo">
-                <span>▮</span>
+                <span class="logo-badge" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
                 Biblioteca
             </a>
 
@@ -323,11 +490,10 @@
                     Libros
                 </a>
 
-                <a href="{% url 'crear_libro' %}">
+                <a href="{% url 'crear_libro' %}" class="activo">
                     Registrar libro
                 </a>
 
-                <!-- Cerrar sesión mediante POST -->
                 <form
                     method="POST"
                     action="{% url 'logout' %}"
@@ -336,6 +502,11 @@
                 >
                     {% csrf_token %}
                     <button type="submit" class="btn-logout">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
                         Cerrar sesión
                     </button>
                 </form>
@@ -345,53 +516,149 @@
     </nav>
 
     <main>
-        <div class="tarjeta-formulario">
-            <h1>Registrar libro</h1>
-            <p class="subtitulo">Completa los datos para agregar un nuevo libro al catálogo.</p>
+        <div class="contenedor-form">
 
-            {% if error %}
-                <div class="alerta-error">{{ error }}</div>
-            {% endif %}
+            <a href="{% url 'lista_libros' %}" class="migas">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Volver al catálogo
+            </a>
 
-            <form method="POST">
-                {% csrf_token %}
-
-                <div class="campo">
-                    <label for="titulo">Título:</label>
-                    <input type="text" id="titulo" name="titulo" maxlength="50" placeholder="Ej: Cien años de soledad" required>
+            <div class="tarjeta-formulario">
+                <div class="tarjeta-header">
+                    <h1>Registrar libro</h1>
+                    <p>Completa los datos para agregar un nuevo ejemplar al catálogo.</p>
                 </div>
 
-                <div class="campo">
-                    <label for="autor">Autor:</label>
-                    <input type="text" id="autor" name="autor" maxlength="50" placeholder="Ej: Gabriel García Márquez" required>
-                </div>
+                <div class="tarjeta-body">
+                    {% if error %}
+                        <div class="alerta-error" role="alert">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <span>{{ error }}</span>
+                        </div>
+                    {% endif %}
 
-                <div class="campo">
-                    <label for="isbn">ISBN:</label>
-                    <input type="text" id="isbn" name="isbn" maxlength="13" placeholder="Ej: 9780307474728" required>
-                </div>
+                    <form method="POST">
+                        {% csrf_token %}
 
-                <div class="campo">
-                    <label for="fecha_publicacion">Fecha de publicación:</label>
-                    <input type="date" id="fecha_publicacion" name="fecha_publicacion" required>
-                </div>
+                        <div class="campo">
+                            <div class="label-fila">
+                                <label for="titulo">Título</label>
+                                <span class="contador-chars" id="contador-titulo">0 / 50</span>
+                            </div>
+                            <input
+                                type="text"
+                                id="titulo"
+                                name="titulo"
+                                maxlength="50"
+                                placeholder="Ej: Cien años de soledad"
+                                required
+                            >
+                        </div>
 
-                <div class="campo-checkbox">
-                    <input type="checkbox" id="disponible" name="disponible" checked>
-                    <label for="disponible">Libro disponible para préstamo</label>
-                </div>
+                        <div class="campo">
+                            <div class="label-fila">
+                                <label for="autor">Autor</label>
+                                <span class="contador-chars" id="contador-autor">0 / 50</span>
+                            </div>
+                            <input
+                                type="text"
+                                id="autor"
+                                name="autor"
+                                maxlength="50"
+                                placeholder="Ej: Gabriel García Márquez"
+                                required
+                            >
+                        </div>
 
-                <div class="acciones-form">
-                    <button type="submit" class="btn-guardar">Guardar libro</button>
-                    <a href="{% url 'lista_libros' %}" class="btn-volver">Volver al listado</a>
+                        <div class="campo-fila">
+                            <div class="campo">
+                                <div class="label-fila">
+                                    <label for="isbn">ISBN</label>
+                                    <span class="contador-chars" id="contador-isbn">0 / 13</span>
+                                </div>
+                                <input
+                                    type="text"
+                                    id="isbn"
+                                    name="isbn"
+                                    maxlength="13"
+                                    placeholder="Ej: 9780307474728"
+                                    required
+                                >
+                                <p class="ayuda-campo">Hasta 13 caracteres (sin espacios).</p>
+                            </div>
+
+                            <div class="campo">
+                                <div class="label-fila">
+                                    <label for="fecha_publicacion">Fecha de publicación</label>
+                                </div>
+                                <input
+                                    type="date"
+                                    id="fecha_publicacion"
+                                    name="fecha_publicacion"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="campo-checkbox">
+                            <input type="checkbox" id="disponible" name="disponible" checked>
+                            <div class="checkbox-texto">
+                                <label for="disponible">Libro disponible para préstamo</label>
+                                <span>Desmarca esta opción si el ejemplar está prestado o en revisión.</span>
+                            </div>
+                        </div>
+
+                        <div class="acciones-form">
+                            <a href="{% url 'lista_libros' %}" class="btn-volver">Cancelar</a>
+                            <button type="submit" class="btn-guardar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                    <polyline points="7 3 7 8 15 8"></polyline>
+                                </svg>
+                                Guardar libro
+                            </button>
+                        </div>
+                    </form>
                 </div>
-            </form>
+            </div>
+
         </div>
     </main>
 
     <footer>
         Sistema de Biblioteca · Proyecto Django
     </footer>
+
+    <script>
+        (function () {
+            function conectarContador(inputId, contadorId, max) {
+                const input = document.getElementById(inputId);
+                const contador = document.getElementById(contadorId);
+                if (!input || !contador) return;
+
+                function actualizar() {
+                    const largo = input.value.length;
+                    contador.textContent = largo + " / " + max;
+                    contador.classList.toggle("limite", largo >= max);
+                }
+
+                input.addEventListener("input", actualizar);
+                actualizar();
+            }
+
+            conectarContador("titulo", "contador-titulo", 50);
+            conectarContador("autor", "contador-autor", 50);
+            conectarContador("isbn", "contador-isbn", 13);
+        })();
+    </script>
 
 </body>
 

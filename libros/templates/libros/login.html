@@ -4,37 +4,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión - Biblioteca</title>
+    <title>Iniciar sesión | Biblioteca</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* CONFIGURACIÓN GENERAL */
-        * {
+        :root {
+            --bg-page: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-dark: #141417;
+            --bg-dark-soft: #222227;
+            --brand-red: #c8102e;
+            --brand-red-hover: #a50d25;
+            --brand-red-soft: #fef2f2;
+            --brand-red-border: #fecaca;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --success-text: #047857;
+            --text-main: #18181b;
+            --text-muted: #52525b;
+            --text-subtle: #71717a;
+            --border-color: #e4e4e7;
+            --shadow-md: 0 18px 42px rgba(15, 23, 42, 0.1);
+            --radius-md: 11px;
+            --radius-lg: 16px;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background-color: #f4f6f8;
-            color: #252525;
+            font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(circle at top right, rgba(200, 16, 46, 0.06), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(20, 20, 23, 0.04), transparent 45%);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
         /* BARRA SUPERIOR */
         nav {
-            background-color: #18181b;
-            border-bottom: 4px solid #d71920;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            background-color: var(--bg-dark);
+            border-bottom: 4px solid var(--brand-red);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
         }
 
         .navbar {
-            width: 85%;
-            max-width: 1200px;
-            min-height: 72px;
-            margin: auto;
+            width: 90%;
+            max-width: 1180px;
+            min-height: 86px;
+            margin: 0 auto;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -43,17 +71,24 @@
         .logo {
             color: #ffffff;
             text-decoration: none;
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 24px;
-            font-weight: bold;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 34px;
+            font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 8px;
-            letter-spacing: 0.3px;
+            gap: 14px;
+            letter-spacing: 0.4px;
         }
 
-        .logo span {
-            color: #d71920;
+        .logo-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--brand-red), #990c22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(200, 16, 46, 0.45);
         }
 
         /* CONTENEDOR CENTRADO */
@@ -62,114 +97,190 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 40px 20px;
+            padding: 48px 20px 64px;
         }
 
         .contenedor-login {
             width: 100%;
-            max-width: 420px;
-            padding: 36px 32px;
-            background-color: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-top: 4px solid #d71920;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            max-width: 540px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
         }
 
-        h1 {
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 28px;
-            color: #18181b;
-            text-align: center;
-            margin-bottom: 8px;
+        .tarjeta-header {
+            background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+            color: #ffffff;
+            padding: 34px 40px;
+            position: relative;
         }
 
-        .subtitulo {
-            margin-bottom: 26px;
-            color: #6b7280;
-            font-size: 15px;
+        .tarjeta-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background-color: var(--brand-red);
+        }
+
+        .tarjeta-header h1 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            letter-spacing: 0.2px;
+        }
+
+        .tarjeta-header p {
+            margin: 0;
+            color: #d4d4d8;
+            font-size: 15.5px;
             line-height: 1.5;
-            text-align: center;
+        }
+
+        .tarjeta-body {
+            padding: 36px 40px 40px;
         }
 
         form {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .campo {
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
 
         label {
-            margin-top: 8px;
-            color: #1f2937;
-            font-size: 14px;
+            color: var(--text-main);
+            font-size: 15px;
             font-weight: 600;
+        }
+
+        .input-grupo {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icono {
+            position: absolute;
+            left: 15px;
+            color: var(--text-subtle);
+            pointer-events: none;
+            display: inline-flex;
         }
 
         input {
             width: 100%;
-            padding: 12px 14px;
+            padding: 14px 16px 14px 46px;
             font-family: inherit;
-            font-size: 15px;
-            color: #18181b;
-            background-color: #f9fafb;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
+            font-size: 15.5px;
+            color: var(--text-main);
+            background-color: #fafafa;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
 
+        #password {
+            padding-right: 48px;
+        }
+
         input::placeholder {
-            color: #9ca3af;
+            color: #a1a1aa;
         }
 
         input:hover {
-            border-color: #9ca3af;
+            border-color: #c4c4cc;
         }
 
         input:focus {
             background-color: #ffffff;
-            border-color: #d71920;
-            box-shadow: 0 0 0 3px rgba(215, 25, 32, 0.14);
+            border-color: var(--brand-red);
+            box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
         }
 
-        button {
-            width: 100%;
-            margin-top: 20px;
-            padding: 13px;
-            font-family: inherit;
-            font-size: 15px;
-            font-weight: 600;
-            color: #ffffff;
-            background-color: #d71920;
+        .btn-toggle-pass {
+            position: absolute;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            margin: 0;
             border: none;
             border-radius: 8px;
+            background: transparent;
+            color: var(--text-subtle);
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(215, 25, 32, 0.25);
-            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        button:hover {
-            background-color: #b01218;
-            box-shadow: 0 6px 16px rgba(215, 25, 32, 0.35);
+        .btn-toggle-pass:hover {
+            background-color: #f4f4f5;
+            color: var(--text-main);
+        }
+
+        .btn-ingresar {
+            width: 100%;
+            margin-top: 8px;
+            padding: 15px 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: var(--brand-red);
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(200, 16, 46, 0.32);
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-ingresar:hover {
+            background-color: var(--brand-red-hover);
+            box-shadow: 0 6px 18px rgba(200, 16, 46, 0.42);
             transform: translateY(-1px);
         }
 
-        button:active {
+        .btn-ingresar:active {
             transform: translateY(0);
         }
 
-        button:focus-visible {
-            outline: 3px solid rgba(215, 25, 32, 0.45);
+        .btn-ingresar:disabled {
+            opacity: 0.7;
+            cursor: wait;
+            transform: none;
+        }
+
+        .btn-ingresar:focus-visible {
+            outline: 3px solid rgba(200, 16, 46, 0.4);
             outline-offset: 2px;
         }
 
         #mensaje {
-            margin-top: 18px;
-            padding: 12px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
+            margin: 20px 0 0 0;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
+            font-weight: 600;
             text-align: center;
+            line-height: 1.45;
             overflow-wrap: anywhere;
         }
 
@@ -178,33 +289,54 @@
         }
 
         #mensaje.exito {
-            color: #137333;
-            background-color: #e6f4ea;
-            border: 1px solid #bbf7d0;
+            color: var(--success-text);
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+            border-left: 4px solid #10b981;
         }
 
         #mensaje.error {
-            color: #b91c1c;
-            background-color: #fee2e2;
-            border: 1px solid #fecaca;
+            color: #991b1b;
+            background-color: var(--brand-red-soft);
+            border: 1px solid var(--brand-red-border);
+            border-left: 4px solid var(--brand-red);
         }
 
         /* FOOTER */
         footer {
-            background-color: #18181b;
+            background-color: var(--bg-dark);
             color: #a1a1aa;
             text-align: center;
-            padding: 18px;
-            font-size: 14px;
+            padding: 20px;
+            font-size: 13.5px;
+            border-top: 1px solid #27272a;
         }
 
-        @media (max-width: 480px) {
-            .contenedor-login {
-                padding: 28px 22px;
+        @media (max-width: 520px) {
+            .navbar {
+                min-height: 76px;
             }
 
-            h1 {
-                font-size: 24px;
+            .logo {
+                font-size: 27px;
+                gap: 11px;
+            }
+
+            .logo-badge {
+                width: 40px;
+                height: 40px;
+            }
+
+            .tarjeta-header {
+                padding: 26px 24px;
+            }
+
+            .tarjeta-header h1 {
+                font-size: 26px;
+            }
+
+            .tarjeta-body {
+                padding: 26px 24px 30px;
             }
         }
     </style>
@@ -215,7 +347,12 @@
     <nav>
         <div class="navbar">
             <span class="logo">
-                <span>▮</span>
+                <span class="logo-badge" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
                 Biblioteca
             </span>
         </div>
@@ -223,20 +360,77 @@
 
     <main>
         <div class="contenedor-login">
-            <h1>Iniciar sesión</h1>
-            <p class="subtitulo">Ingresa tus credenciales para acceder al catálogo.</p>
+            <div class="tarjeta-header">
+                <h1>Iniciar sesión</h1>
+                <p>Ingresa tus credenciales para acceder al catálogo de libros.</p>
+            </div>
 
-            <form id="formLogin">
-                <label for="username">Usuario:</label>
-                <input type="text" id="username" name="username" placeholder="Ingresa tu usuario" autocomplete="username" required>
+            <div class="tarjeta-body">
+                <form id="formLogin">
+                    <div class="campo">
+                        <label for="username">Usuario</label>
+                        <div class="input-grupo">
+                            <span class="input-icono" aria-hidden="true">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Ingresa tu usuario"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
 
-                <label for="password">Contraseña:</label>
-                <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                    <div class="campo">
+                        <label for="password">Contraseña</label>
+                        <div class="input-grupo">
+                            <span class="input-icono" aria-hidden="true">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingresa tu contraseña"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                id="btnTogglePass"
+                                class="btn-toggle-pass"
+                                title="Mostrar contraseña"
+                                aria-label="Mostrar contraseña"
+                            >
+                                <svg id="iconoOjo" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
 
-                <button type="submit">Ingresar</button>
-            </form>
+                    <button type="submit" id="btnIngresar" class="btn-ingresar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        <span>Ingresar</span>
+                    </button>
+                </form>
 
-            <p id="mensaje" role="status" aria-live="polite"></p>
+                <p id="mensaje" role="status" aria-live="polite"></p>
+            </div>
         </div>
     </main>
 
@@ -247,14 +441,25 @@
     <script>
         const formulario = document.getElementById('formLogin');
         const mensaje = document.getElementById('mensaje');
+        const btnIngresar = document.getElementById('btnIngresar');
+        const inputPassword = document.getElementById('password');
+        const btnTogglePass = document.getElementById('btnTogglePass');
 
-        formulario.addEventListener('submit', async function(event) {
+        btnTogglePass.addEventListener('click', function () {
+            const esPassword = inputPassword.type === 'password';
+            inputPassword.type = esPassword ? 'text' : 'password';
+            btnTogglePass.setAttribute('aria-label', esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            btnTogglePass.setAttribute('title', esPassword ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        });
+
+        formulario.addEventListener('submit', async function (event) {
             event.preventDefault();
             const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
+            const password = inputPassword.value;
 
             mensaje.textContent = '';
             mensaje.className = '';
+            btnIngresar.disabled = true;
 
             try {
                 const respuesta = await fetch('/libros/api/login/', {
@@ -273,10 +478,12 @@
                 } else {
                     mensaje.textContent = datos.error || 'Error al iniciar sesión';
                     mensaje.className = 'error';
+                    btnIngresar.disabled = false;
                 }
             } catch (error) {
                 mensaje.textContent = 'No se pudo conectar con el servidor. Intenta nuevamente.';
                 mensaje.className = 'error';
+                btnIngresar.disabled = false;
             }
         });
     </script>
