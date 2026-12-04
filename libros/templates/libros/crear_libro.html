@@ -1,159 +1,613 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar libro</title>
+    <title>Registrar libro | Biblioteca</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f8f9fa;
-            margin: 0;
-            padding: 20px;
+        :root {
+            --bg-page: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-dark: #141417;
+            --brand-red: #c8102e;
+            --brand-red-hover: #a50d25;
+            --brand-red-soft: #fef2f2;
+            --text-main: #18181b;
+            --text-subtle: #71717a;
+            --border-color: #e4e4e7;
+            --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --radius-md: 10px;
+            --radius-lg: 14px;
         }
 
-        h1 {
-            font-family: Georgia, "Times New Roman", serif;
-            color: #1a1a1a;
-            text-align: center;
-            font-size: 32px;
-            margin-bottom: 30px;
-        }
-
-        form {
-            background-color: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            max-width: 500px;
-            margin: 0 auto 40px auto;
-            border-top: 5px solid #cc0000;
-        }
-
-        label {
-            font-weight: bold;
-            color: #1a1a1a;
-            display: block;
-            margin-top: 15px;
-        }
-
-        input[type="text"], input[type="date"] {
-            width: 100%;
-            padding: 10px;
-            margin-top: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+        * {
             box-sizing: border-box;
-            font-size: 15px;
         }
 
-        button {
-            background-color: #cc0000;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            width: 100%;
-            font-size: 16px;
-            margin-top: 25px;
+        body {
+            font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+            background-color: var(--bg-page);
+            background-image: radial-gradient(circle at top right, rgba(200, 16, 46, 0.05), transparent 45%);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        nav {
+            background-color: var(--bg-dark);
+            border-bottom: 3px solid var(--brand-red);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            width: 90%;
+            max-width: 1180px;
+            min-height: 70px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            color: #ffffff;
+            text-decoration: none;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--brand-red), #990c22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(200, 16, 46, 0.4);
+        }
+
+        .menu {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .menu a {
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .form-logout {
+            margin: 0 0 0 6px;
+            padding: 0;
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: var(--brand-red);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
             cursor: pointer;
-            font-weight: bold;
+            padding: 8px 14px;
+            box-shadow: 0 2px 8px rgba(200, 16, 46, 0.35);
+            transition: background-color 0.2s ease, transform 0.15s ease;
         }
 
-        button:hover {
-            background-color: #990000;
+        .btn-logout:hover {
+            background-color: var(--brand-red-hover);
+            transform: translateY(-1px);
         }
 
-        button:disabled {
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px 56px;
+        }
+
+        .contenedor-form {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .migas {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            transition: color 0.15s ease;
+        }
+
+        .migas:hover {
+            color: var(--brand-red);
+        }
+
+        .tarjeta-formulario {
+            width: 100%;
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .tarjeta-header {
+            background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+            color: #ffffff;
+            padding: 24px 32px;
+            position: relative;
+        }
+
+        .tarjeta-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--brand-red);
+        }
+
+        .tarjeta-header h1 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 27px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+
+        .tarjeta-header p {
+            margin: 0;
+            color: #d4d4d8;
+            font-size: 14px;
+        }
+
+        .tarjeta-body {
+            padding: 28px 32px 32px;
+        }
+
+        .alerta-error {
+            display: none;
+            align-items: flex-start;
+            gap: 10px;
+            background-color: var(--brand-red-soft);
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-left: 4px solid var(--brand-red);
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 22px;
+            line-height: 1.45;
+        }
+
+        .alerta-error.visible {
+            display: flex;
+        }
+
+        .alerta-exito {
+            display: none;
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            border-left: 4px solid #10b981;
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 22px;
+        }
+
+        .alerta-exito.visible {
+            display: block;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        .campo-fila {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .label-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .contador-chars {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-subtle);
+            transition: color 0.15s ease;
+        }
+
+        .contador-chars.limite {
+            color: var(--brand-red);
+        }
+
+        .campo input[type="text"],
+        .campo input[type="date"] {
+            width: 100%;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 14.5px;
+            color: var(--text-main);
+            background-color: #fafafa;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .campo input[type="text"]:focus,
+        .campo input[type="date"]:focus {
+            background-color: #ffffff;
+            border-color: var(--brand-red);
+            box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.12);
+        }
+
+        .ayuda-campo {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: var(--text-subtle);
+        }
+
+        .campo-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0 26px;
+            padding: 14px 16px;
+            background-color: #fafafa;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .campo-checkbox:hover {
+            border-color: #c4c4cc;
+            background-color: #f4f4f5;
+        }
+
+        .campo-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--brand-red);
+            cursor: pointer;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .checkbox-texto {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .checkbox-texto label {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .checkbox-texto span {
+            font-size: 12.5px;
+            color: var(--text-subtle);
+        }
+
+        .acciones-form {
+            display: flex;
+            gap: 12px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f1f4;
+        }
+
+        .btn-guardar {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background-color: var(--brand-red);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(200, 16, 46, 0.3);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-guardar:hover {
+            background-color: var(--brand-red-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-guardar:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+            transform: none;
         }
 
-        a {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #1a1a1a;
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 18px;
+            background-color: #f4f4f5;
+            color: var(--text-main);
             text-decoration: none;
-            font-weight: bold;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
         }
 
-        a:hover {
-            color: #cc0000;
-            text-decoration: underline;
+        .btn-volver:hover {
+            background-color: #e4e4e7;
+            border-color: #d4d4d8;
         }
 
-        #mensaje {
-            max-width: 500px;
-            margin: 0 auto 15px;
+        footer {
+            background-color: var(--bg-dark);
+            color: #a1a1aa;
             text-align: center;
-            padding: 12px;
-            border-radius: 5px;
+            padding: 20px;
+            font-size: 13.5px;
+            border-top: 1px solid #27272a;
         }
 
-        #mensaje:empty {
-            display: none;
-        }
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                padding: 14px 0;
+                gap: 12px;
+            }
 
-        .error {
-            color: #b91c1c;
-            background: #fee2e2;
-        }
+            .menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
 
-        .exito {
-            color: #166534;
-            background: #dcfce7;
+            .tarjeta-header {
+                padding: 22px;
+            }
+
+            .tarjeta-header h1 {
+                font-size: 24px;
+            }
+
+            .tarjeta-body {
+                padding: 22px;
+            }
+
+            .campo-fila {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .acciones-form {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 
 <body>
+    <nav>
+        <div class="navbar">
+            <a href="{% url 'lista_libros' %}" class="logo">
+                <span class="logo-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
+                Biblioteca
+            </a>
 
-    <h1>Registrar libro</h1>
+            <div class="menu">
+                <a href="{% url 'lista_libros' %}">Libros</a>
+                <a href="{% url 'crear_libro' %}" class="activo">Registrar libro</a>
 
-    <div id="mensaje" role="alert"></div>
+                <form method="POST" action="{% url 'logout' %}" class="form-logout" id="formLogout">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+    </nav>
 
-    <form id="formLibro">
+    <main>
+        <div class="contenedor-form">
+            <a href="{% url 'lista_libros' %}" class="migas">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Volver al catálogo
+            </a>
 
-        <label for="titulo">Título:</label>
-        <input type="text" id="titulo" maxlength="200" required>
+            <div class="tarjeta-formulario">
+                <div class="tarjeta-header">
+                    <h1>Registrar libro</h1>
+                    <p>Completa los datos para agregar un nuevo ejemplar al catálogo.</p>
+                </div>
 
-        <br><br>
+                <div class="tarjeta-body">
+                    <div id="mensaje-error" class="alerta-error" role="alert"></div>
+                    <div id="mensaje-exito" class="alerta-exito" role="alert"></div>
 
-        <label for="autor">Autor:</label>
-        <input type="text" id="autor" maxlength="150" required>
+                    <form id="formLibro">
+                        <div class="campo">
+                            <div class="label-fila">
+                                <label for="titulo">Título</label>
+                                <span class="contador-chars" id="contador-titulo">0 / 200</span>
+                            </div>
+                            <input
+                                type="text"
+                                id="titulo"
+                                maxlength="200"
+                                placeholder="Ej: Cien años de soledad"
+                                required
+                            >
+                        </div>
 
-        <br><br>
+                        <div class="campo">
+                            <div class="label-fila">
+                                <label for="autor">Autor</label>
+                                <span class="contador-chars" id="contador-autor">0 / 150</span>
+                            </div>
+                            <input
+                                type="text"
+                                id="autor"
+                                maxlength="150"
+                                placeholder="Ej: Gabriel García Márquez"
+                                required
+                            >
+                        </div>
 
-        <label for="isbn">ISBN:</label>
-        <input type="text" id="isbn" maxlength="13" required>
+                        <div class="campo-fila">
+                            <div class="campo">
+                                <div class="label-fila">
+                                    <label for="isbn">ISBN</label>
+                                    <span class="contador-chars" id="contador-isbn">0 / 13</span>
+                                </div>
+                                <input
+                                    type="text"
+                                    id="isbn"
+                                    maxlength="13"
+                                    placeholder="Ej: 9780307474728"
+                                    required
+                                >
+                                <p class="ayuda-campo">Ingresa un ISBN de 10 o 13 dígitos, sin espacios.</p>
+                            </div>
 
-        <br><br>
+                            <div class="campo">
+                                <div class="label-fila">
+                                    <label for="fecha_publicacion">Fecha de publicación</label>
+                                </div>
+                                <input
+                                    type="date"
+                                    id="fecha_publicacion"
+                                    required
+                                >
+                            </div>
+                        </div>
 
-        <label for="fecha_publicacion">Fecha de publicación:</label>
-        <input type="date" id="fecha_publicacion" required>
+                        <div class="campo-checkbox">
+                            <input type="checkbox" id="disponible" checked>
+                            <div class="checkbox-texto">
+                                <label for="disponible">Libro disponible para préstamo</label>
+                                <span>Desmarca esta opción si el ejemplar está prestado o en revisión.</span>
+                            </div>
+                        </div>
 
-        <br><br>
+                        <div class="acciones-form">
+                            <a href="{% url 'lista_libros' %}" class="btn-volver">Cancelar</a>
+                            <button type="submit" class="btn-guardar" id="btnGuardar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                    <polyline points="7 3 7 8 15 8"></polyline>
+                                </svg>
+                                Guardar libro
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
 
-        <label for="disponible">Disponible:</label>
-        <input type="checkbox" id="disponible" checked>
-
-        <br><br>
-
-        <button type="submit" id="btnGuardar">
-            Guardar libro
-        </button>
-
-    </form>
-
-    <a href="/">Volver al listado</a>
+    <footer>
+        Sistema de Biblioteca · Proyecto Django
+    </footer>
 
     <script>
         const formulario = document.getElementById("formLibro");
-        const mensaje = document.getElementById("mensaje");
         const boton = document.getElementById("btnGuardar");
+        const mensajeError = document.getElementById("mensaje-error");
+        const mensajeExito = document.getElementById("mensaje-exito");
+
+        function conectarContador(inputId, contadorId, maximo) {
+            const input = document.getElementById(inputId);
+            const contador = document.getElementById(contadorId);
+
+            function actualizar() {
+                const largo = input.value.length;
+                contador.textContent = `${largo} / ${maximo}`;
+                contador.classList.toggle("limite", largo >= maximo);
+            }
+
+            input.addEventListener("input", actualizar);
+            actualizar();
+        }
+
+        conectarContador("titulo", "contador-titulo", 200);
+        conectarContador("autor", "contador-autor", 150);
+        conectarContador("isbn", "contador-isbn", 13);
 
         async function renovarAccessToken() {
             try {
@@ -176,9 +630,7 @@
                 }
 
                 sessionStorage.setItem("access", datos.access);
-
                 return datos.access;
-
             } catch (error) {
                 console.error("Error al renovar el token:", error);
                 return null;
@@ -209,7 +661,6 @@
                 }
 
                 return await renovarAccessToken();
-
             } catch (error) {
                 console.error("Error al verificar el token:", error);
                 return await renovarAccessToken();
@@ -224,7 +675,7 @@
                 return null;
             }
 
-            const ejecutarSolicitud = (token) => fetch(url, {
+            const ejecutarSolicitud = token => fetch(url, {
                 ...opciones,
                 credentials: "same-origin",
                 headers: {
@@ -260,11 +711,23 @@
             window.location.replace("/login/");
         }
 
+        function mostrarError(mensaje) {
+            mensajeExito.classList.remove("visible");
+            mensajeError.textContent = mensaje;
+            mensajeError.classList.add("visible");
+        }
+
+        function mostrarExito(mensaje) {
+            mensajeError.classList.remove("visible");
+            mensajeExito.textContent = mensaje;
+            mensajeExito.classList.add("visible");
+        }
+
         formulario.addEventListener("submit", async function(event) {
             event.preventDefault();
 
-            mensaje.textContent = "";
-            mensaje.className = "";
+            mensajeError.classList.remove("visible");
+            mensajeExito.classList.remove("visible");
 
             const libro = {
                 titulo: document.getElementById("titulo").value.trim(),
@@ -274,36 +737,40 @@
                 disponible: document.getElementById("disponible").checked
             };
 
+            if (!libro.titulo || !libro.autor || !libro.isbn || !libro.fecha_publicacion) {
+                mostrarError("Completa todos los campos obligatorios.");
+                return;
+            }
+
             boton.disabled = true;
             boton.textContent = "Guardando...";
 
             try {
-                const respuesta = await solicitudProtegida(
-                    "/api/libros/",
-                    {
-                        method: "POST",
-                        body: JSON.stringify(libro)
-                    }
-                );
+                const respuesta = await solicitudProtegida("/api/libros/", {
+                    method: "POST",
+                    body: JSON.stringify(libro)
+                });
 
                 if (!respuesta) {
                     return;
                 }
 
-                const datos = respuesta.status === 204
-                    ? {}
-                    : await respuesta.json();
+                const datos = await respuesta.json().catch(() => ({}));
 
                 if (!respuesta.ok) {
-                    mensaje.textContent = datos.error || "No se pudo registrar el libro.";
-                    mensaje.className = "error";
+                    mostrarError(datos.error || "No se pudo registrar el libro. Revisa los datos ingresados.");
                     return;
                 }
 
-                mensaje.textContent = "¡Libro registrado correctamente!";
-                mensaje.className = "exito";
+                mostrarExito("¡Libro registrado correctamente!");
 
                 formulario.reset();
+
+                document.getElementById("disponible").checked = true;
+
+                document.getElementById("titulo").dispatchEvent(new Event("input"));
+                document.getElementById("autor").dispatchEvent(new Event("input"));
+                document.getElementById("isbn").dispatchEvent(new Event("input"));
 
                 setTimeout(() => {
                     window.location.replace("/");
@@ -311,15 +778,16 @@
 
             } catch (error) {
                 console.error("Error al registrar:", error);
-                mensaje.textContent = "No fue posible conectar con la API.";
-                mensaje.className = "error";
-
+                mostrarError("No fue posible conectar con la API.");
             } finally {
                 boton.disabled = false;
                 boton.textContent = "Guardar libro";
             }
         });
-    </script>
 
+        document.getElementById("formLogout").addEventListener("submit", () => {
+            sessionStorage.removeItem("access");
+        });
+    </script>
 </body>
 </html>

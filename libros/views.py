@@ -1,23 +1,94 @@
 
-from datetime import datetime, timezone as datetime_timezone
+from datetime import date, datetime, timezone as datetime_timezone
 from functools import wraps
+
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.http import require_POST
-from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.conf import settings
 from django.db import transaction
 
-from rest_framework_simplejwt.serializers import TokenRefreshSerializer
-from rest_framework.exceptions import AuthenticationFailed
-from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework_simplejwt.serializers import TokenRefreshSerializer
+from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from rest_framework.exceptions import AuthenticationFailed
 
 from .models import Libro, SesionUsuario
+
+
+def validar_libro(titulo, autor, isbn, fecha_publicacion):
+    if not isinstance(titulo, str) or not isinstance(autor, str):
+        return None, "El título y el autor deben ser texto."
+
+    if not isinstance(isbn, str):
+        if isinstance(isbn, int) and not isinstance(isbn, bool):
+            isbn = str(isbn)
+        else:
+            return None, "El ISBN debe ser texto o un número entero."
+
+    titulo = titulo.strip()
+    autor = autor.strip()
+    isbn = isbn.strip()
+
+    if not titulo or not autor or not isbn or not fecha_publicacion:
+        return None, "Todos los campos son obligatorios."
+
+    if len(titulo) > 200:
+        return None, "El título no puede superar los 200 caracteres."
+
+    if len(autor) > 150:
+        return None, "El autor no puede superar los 150 caracteres."
+
+    if not any(letra.isalpha() for letra in autor):
+        return None, "El nombre del autor debe contener al menos una letra."
+
+    if not isbn.isascii() or not isbn.isdigit():
+        return None, "El ISBN debe contener solo números."
+
+    if len(isbn) not in (10, 13):
+        return None, "El ISBN debe tener 10 o 13 dígitos."
+
+    try:
+        fecha = datetime.strptime(fecha_publicacion, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None, "La fecha de publicación debe ser válida (AAAA-MM-DD)."
+
+    if fecha > timezone.localdate():
+        return None, "La fecha de publicación no puede ser futura."
+
+    datos = {
+        "titulo": titulo,
+        "autor": autor,
+        "isbn": isbn,
+        "fecha_publicacion": fecha
+    }
+
+    return datos, None
+
+
+def isbn_duplicado(isbn, libro_id=None):
+    consulta = Libro.objects.filter(isbn=isbn)
+
+    if libro_id is not None:
+        consulta = consulta.exclude(id=libro_id)
+
+    return consulta.exists()
+
+
+def datos_libro(libro):
+    return {
+        "id": libro.id,
+        "titulo": libro.titulo,
+        "autor": libro.autor,
+        "isbn": libro.isbn,
+        "fecha_publicacion": str(libro.fecha_publicacion),
+        "disponible": libro.disponible
+    }
 
 
 def sesion_requerida(view_func):
@@ -53,6 +124,7 @@ def sesion_requerida(view_func):
 
 def configurar_cookie_refresh(respuesta, refresh_token):
     token = RefreshToken(refresh_token)
+
     tiempo_restante = max(
         0,
         int(token["exp"]) - int(timezone.now().timestamp())
@@ -74,60 +146,37 @@ def configurar_cookie_refresh(respuesta, refresh_token):
 @sesion_requerida
 def lista_libros(request):
     libros = Libro.objects.all()
-    return render(request, "libros/lista_libros.html", {"libros": libros})
+
+    return render(request, "libros/lista_libros.html", {
+        "libros": libros
+    })
 
 
 @sesion_requerida
 def crear_libro(request):
     if request.method == "POST":
-        titulo = request.POST.get("titulo", "").strip()
-        autor = request.POST.get("autor", "").strip()
-        isbn = request.POST.get("isbn", "").strip()
+        titulo = request.POST.get("titulo", "")
+        autor = request.POST.get("autor", "")
+        isbn = request.POST.get("isbn", "")
         fecha_publicacion = request.POST.get("fecha_publicacion", "")
         disponible = "disponible" in request.POST
 
-        if not titulo or not autor or not isbn or not fecha_publicacion:
+        datos, error = validar_libro(
+            titulo, autor, isbn, fecha_publicacion
+        )
+
+        if error:
             return render(request, "libros/crear_libro.html", {
-                "error": "Todos los campos son obligatorios."
+                "error": error
             })
 
-        if len(titulo) > 200:
-            return render(request, "libros/crear_libro.html", {
-                "error": "El título no puede superar los 200 caracteres."
-            })
-
-        if len(autor) > 150 or not any(letra.isalpha() for letra in autor):
-            return render(request, "libros/crear_libro.html", {
-                "error": "El autor debe contener letras y no superar los 150 caracteres."
-            })
-
-        if not isbn.isdigit() or len(isbn) not in (10, 13):
-            return render(request, "libros/crear_libro.html", {
-                "error": "El ISBN debe contener 10 o 13 dígitos numéricos."
-            })
-
-        if Libro.objects.filter(isbn=isbn).exists():
+        if isbn_duplicado(datos["isbn"]):
             return render(request, "libros/crear_libro.html", {
                 "error": "Ya existe un libro registrado con este ISBN."
             })
 
-        try:
-            fecha = datetime.strptime(fecha_publicacion, "%Y-%m-%d").date()
-        except (ValueError, TypeError):
-            return render(request, "libros/crear_libro.html", {
-                "error": "La fecha de publicación no es válida."
-            })
-
-        if fecha > timezone.localdate():
-            return render(request, "libros/crear_libro.html", {
-                "error": "La fecha de publicación no puede ser futura."
-            })
-
         Libro.objects.create(
-            titulo=titulo,
-            autor=autor,
-            isbn=isbn,
-            fecha_publicacion=fecha,
+            **datos,
             disponible=disponible
         )
 
@@ -140,8 +189,40 @@ def crear_libro(request):
 def editar_libro(request, id):
     libro = get_object_or_404(Libro, id=id)
 
+    if request.method == "POST":
+        titulo = request.POST.get("titulo", "")
+        autor = request.POST.get("autor", "")
+        isbn = request.POST.get("isbn", "")
+        fecha_publicacion = request.POST.get("fecha_publicacion", "")
+        disponible = "disponible" in request.POST
+
+        datos, error = validar_libro(
+            titulo, autor, isbn, fecha_publicacion
+        )
+
+        if error:
+            return render(request, "libros/editar_libro.html", {
+                "libro": libro,
+                "error": error
+            })
+
+        if isbn_duplicado(datos["isbn"], libro.id):
+            return render(request, "libros/editar_libro.html", {
+                "libro": libro,
+                "error": "Ya existe otro libro registrado con este ISBN."
+            })
+
+        libro.titulo = datos["titulo"]
+        libro.autor = datos["autor"]
+        libro.isbn = datos["isbn"]
+        libro.fecha_publicacion = datos["fecha_publicacion"]
+        libro.disponible = disponible
+        libro.save()
+
+        return redirect("lista_libros")
+
     return render(request, "libros/editar_libro.html", {
-        "libro_id": libro.id
+        "libro": libro
     })
 
 
@@ -149,8 +230,12 @@ def editar_libro(request, id):
 def eliminar_libro(request, id):
     libro = get_object_or_404(Libro, id=id)
 
+    if request.method == "POST":
+        libro.delete()
+        return redirect("lista_libros")
+
     return render(request, "libros/eliminar_libro.html", {
-        "libro_id": libro.id
+        "libro": libro
     })
 
 
@@ -256,6 +341,7 @@ class RenovarTokenAPIView(APIView):
                         int(token_nuevo["exp"]),
                         tz=datetime_timezone.utc
                     )
+
                     sesion.save(update_fields=[
                         "token_jti",
                         "fecha_expiracion"
@@ -339,6 +425,7 @@ class LogoutAPIView(APIView):
                 {"mensaje": "Sesión cerrada correctamente."},
                 status=status.HTTP_200_OK
             )
+
             respuesta.delete_cookie("refresh_token", path="/")
 
             return respuesta
@@ -355,17 +442,12 @@ class LibrosApiView(APIView):
 
     def get(self, request):
         libros = Libro.objects.all()
+        datos = [datos_libro(libro) for libro in libros]
 
-        datos = [{
-            "id": libro.id,
-            "titulo": libro.titulo,
-            "autor": libro.autor,
-            "isbn": libro.isbn,
-            "fecha_publicacion": str(libro.fecha_publicacion),
-            "disponible": libro.disponible
-        } for libro in libros]
-
-        return Response(datos, status=status.HTTP_200_OK)
+        return Response(
+            datos,
+            status=status.HTTP_200_OK
+        )
 
     def post(self, request):
         titulo = request.data.get("titulo")
@@ -374,57 +456,13 @@ class LibrosApiView(APIView):
         fecha_publicacion = request.data.get("fecha_publicacion")
         disponible = request.data.get("disponible")
 
-        if not titulo or not autor or not isbn or not fecha_publicacion or disponible is None:
-            return Response(
-                {"error": "Todos los campos son obligatorios."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        datos, error = validar_libro(
+            titulo, autor, isbn, fecha_publicacion
+        )
 
-        if not isinstance(titulo, str) or not isinstance(autor, str):
+        if error:
             return Response(
-                {"error": "El título y el autor deben ser texto."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        titulo = titulo.strip()
-        autor = autor.strip()
-        isbn = str(isbn).strip()
-
-        if not titulo or len(titulo) > 200:
-            return Response(
-                {"error": "El título es obligatorio y no puede superar los 200 caracteres."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if not autor or len(autor) > 150 or not any(letra.isalpha() for letra in autor):
-            return Response(
-                {"error": "El autor debe contener letras y no superar los 150 caracteres."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if not isbn.isdigit() or len(isbn) not in (10, 13):
-            return Response(
-                {"error": "El ISBN debe contener 10 o 13 dígitos numéricos."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if Libro.objects.filter(isbn=isbn).exists():
-            return Response(
-                {"error": "Ya existe un libro con ese ISBN."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-            fecha = datetime.strptime(fecha_publicacion, "%Y-%m-%d").date()
-        except (ValueError, TypeError):
-            return Response(
-                {"error": "La fecha debe tener el formato AAAA-MM-DD y ser válida."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if fecha > timezone.localdate():
-            return Response(
-                {"error": "La fecha de publicación no puede ser futura."},
+                {"error": error},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -434,22 +472,21 @@ class LibrosApiView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        if isbn_duplicado(datos["isbn"]):
+            return Response(
+                {"error": "Ya existe un libro registrado con este ISBN."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         libro = Libro.objects.create(
-            titulo=titulo,
-            autor=autor,
-            isbn=isbn,
-            fecha_publicacion=fecha,
+            **datos,
             disponible=disponible
         )
 
-        return Response({
-            "id": libro.id,
-            "titulo": libro.titulo,
-            "autor": libro.autor,
-            "isbn": libro.isbn,
-            "fecha_publicacion": str(libro.fecha_publicacion),
-            "disponible": libro.disponible
-        }, status=status.HTTP_201_CREATED)
+        return Response(
+            datos_libro(libro),
+            status=status.HTTP_201_CREATED
+        )
 
 
 class LibroDetalleApiView(APIView):
@@ -458,16 +495,10 @@ class LibroDetalleApiView(APIView):
     def get(self, request, id):
         libro = get_object_or_404(Libro, id=id)
 
-        datos = {
-            "id": libro.id,
-            "titulo": libro.titulo,
-            "autor": libro.autor,
-            "isbn": libro.isbn,
-            "fecha_publicacion": str(libro.fecha_publicacion),
-            "disponible": libro.disponible
-        }
-
-        return Response(datos, status=status.HTTP_200_OK)
+        return Response(
+            datos_libro(libro),
+            status=status.HTTP_200_OK
+        )
 
     def put(self, request, id):
         libro = get_object_or_404(Libro, id=id)
@@ -478,57 +509,13 @@ class LibroDetalleApiView(APIView):
         fecha_publicacion = request.data.get("fecha_publicacion")
         disponible = request.data.get("disponible")
 
-        if not titulo or not autor or not isbn or not fecha_publicacion or disponible is None:
-            return Response(
-                {"error": "Todos los campos son obligatorios."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        datos, error = validar_libro(
+            titulo, autor, isbn, fecha_publicacion
+        )
 
-        if not isinstance(titulo, str) or not isinstance(autor, str):
+        if error:
             return Response(
-                {"error": "El título y el autor deben ser texto."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        titulo = titulo.strip()
-        autor = autor.strip()
-        isbn = str(isbn).strip()
-
-        if not titulo or len(titulo) > 200:
-            return Response(
-                {"error": "El título es obligatorio y no puede superar los 200 caracteres."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if not autor or len(autor) > 150 or not any(letra.isalpha() for letra in autor):
-            return Response(
-                {"error": "El autor debe contener letras y no superar los 150 caracteres."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if not isbn.isdigit() or len(isbn) not in (10, 13):
-            return Response(
-                {"error": "El ISBN debe contener 10 o 13 dígitos numéricos."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if Libro.objects.filter(isbn=isbn).exclude(id=libro.id).exists():
-            return Response(
-                {"error": "Ya existe otro libro con ese ISBN."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-            fecha = datetime.strptime(fecha_publicacion, "%Y-%m-%d").date()
-        except (ValueError, TypeError):
-            return Response(
-                {"error": "La fecha debe tener el formato AAAA-MM-DD y ser válida."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if fecha > timezone.localdate():
-            return Response(
-                {"error": "La fecha de publicación no puede ser futura."},
+                {"error": error},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -538,24 +525,28 @@ class LibroDetalleApiView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        libro.titulo = titulo
-        libro.autor = autor
-        libro.isbn = isbn
-        libro.fecha_publicacion = fecha
+        if isbn_duplicado(datos["isbn"], libro.id):
+            return Response(
+                {"error": "Ya existe otro libro registrado con este ISBN."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        libro.titulo = datos["titulo"]
+        libro.autor = datos["autor"]
+        libro.isbn = datos["isbn"]
+        libro.fecha_publicacion = datos["fecha_publicacion"]
         libro.disponible = disponible
         libro.save()
 
-        return Response({
-            "id": libro.id,
-            "titulo": libro.titulo,
-            "autor": libro.autor,
-            "isbn": libro.isbn,
-            "fecha_publicacion": str(libro.fecha_publicacion),
-            "disponible": libro.disponible
-        }, status=status.HTTP_200_OK)
+        return Response(
+            datos_libro(libro),
+            status=status.HTTP_200_OK
+        )
 
     def delete(self, request, id):
         libro = get_object_or_404(Libro, id=id)
         libro.delete()
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )

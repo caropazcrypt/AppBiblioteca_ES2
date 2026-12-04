@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'rest_framework.authtoken',
     'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
 ]
 
 MIDDLEWARE = [
@@ -101,6 +102,15 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API Sistema de Biblioteca',
+    'DESCRIPTION': 'Documentación Swagger de los endpoints de autenticación y gestión de libros.',
+    'VERSION': '1.0.0',
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
+    'SERVE_AUTHENTICATION': [],
 }
 
 LOGIN_URL = '/login/'
@@ -110,10 +120,15 @@ SESSION_COOKIE_AGE = 86400
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 
 SESSION_SAVE_EVERY_REQUEST = True
+
 SESSION_COOKIE_HTTPONLY = True
+
 SESSION_COOKIE_SAMESITE = 'Lax'
+
 SESSION_COOKIE_SECURE = not DEBUG
+
 CSRF_COOKIE_SAMESITE = 'Lax'
+
 CSRF_COOKIE_SECURE = not DEBUG
 
 SIMPLE_JWT = {

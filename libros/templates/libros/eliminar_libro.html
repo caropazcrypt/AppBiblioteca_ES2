@@ -4,106 +4,480 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eliminar libro</title>
+    <title>Eliminar libro | Biblioteca</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
+        :root {
+            --bg-page: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-dark: #141417;
+            --brand-red: #c8102e;
+            --brand-red-hover: #a50d25;
+            --brand-red-soft: #fef2f2;
+            --brand-red-border: #fecaca;
+            --text-main: #18181b;
+            --text-subtle: #71717a;
+            --border-color: #e4e4e7;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f8f9fa;
-            color: #333333;
+            font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+            background-color: var(--bg-page);
+            background-image: radial-gradient(circle at top right, rgba(200, 16, 46, 0.05), transparent 45%);
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
 
-        h1 {
-            font-family: Georgia, "Times New Roman", serif;
-            color: #1a1a1a;
-            text-align: center;
-            font-size: 32px;
-            margin-bottom: 30px;
+        nav {
+            background-color: var(--bg-dark);
+            border-bottom: 3px solid var(--brand-red);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        form {
-            background-color: white;
-            padding: 30px;
+        .navbar {
+            width: 90%;
+            max-width: 1180px;
+            min-height: 70px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            color: #ffffff;
+            text-decoration: none;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 23px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.2px;
+        }
+
+        .logo-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--brand-red), #990c22);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(200, 16, 46, 0.4);
+        }
+
+        .menu {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .menu a {
+            color: #d4d4d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 14px;
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            max-width: 500px;
-            margin: 0 auto 20px auto;
-            border-top: 5px solid #cc0000;
-            text-align: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        p {
-            font-size: 16px;
-            color: #333333;
-            margin-bottom: 25px;
-            line-height: 1.5;
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
         }
 
-        button {
-            background-color: #cc0000;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            width: 100%;
-            font-size: 16px;
+        .form-logout {
+            margin: 0 0 0 6px;
+            padding: 0;
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: var(--brand-red);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
             cursor: pointer;
-            transition: background-color 0.3s;
-            font-weight: bold;
+            padding: 8px 14px;
+            box-shadow: 0 2px 8px rgba(200, 16, 46, 0.35);
+            transition: background-color 0.2s ease, transform 0.15s ease;
         }
 
-        button:hover:not(:disabled) {
-            background-color: #990000;
+        .btn-logout:hover {
+            background-color: var(--brand-red-hover);
+            transform: translateY(-1px);
         }
 
-        button:disabled {
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px 56px;
+        }
+
+        .contenedor-eliminar {
+            width: 100%;
+            max-width: 560px;
+        }
+
+        .migas {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-subtle);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            transition: color 0.15s ease;
+        }
+
+        .migas:hover {
+            color: var(--brand-red);
+        }
+
+        .tarjeta-eliminar {
+            width: 100%;
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+        }
+
+        .tarjeta-header {
+            background: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+            color: #ffffff;
+            padding: 24px 32px;
+            position: relative;
+        }
+
+        .tarjeta-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background-color: var(--brand-red);
+        }
+
+        .tarjeta-header h1 {
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 27px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+
+        .tarjeta-header p {
+            margin: 0;
+            color: #d4d4d8;
+            font-size: 14px;
+        }
+
+        .tarjeta-body {
+            padding: 28px 32px 32px;
+        }
+
+        .aviso-eliminar {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background-color: var(--brand-red-soft);
+            border: 1px solid var(--brand-red-border);
+            border-left: 4px solid var(--brand-red);
+            color: #7f1d1d;
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 22px;
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+
+        .aviso-icono {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: #fee2e2;
+            color: var(--brand-red);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .aviso-eliminar p {
+            margin: 0;
+        }
+
+        .nota-irreversible {
+            margin-top: 6px !important;
+            font-size: 13.5px;
+            color: #991b1b;
+            font-weight: 600;
+        }
+
+        .resumen-libro {
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            margin-bottom: 24px;
+            display: grid;
+            gap: 10px;
+            font-size: 13.5px;
+        }
+
+        .resumen-fila {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .resumen-fila span {
+            color: var(--text-subtle);
+            font-weight: 600;
+        }
+
+        .resumen-fila strong {
+            color: var(--text-main);
+            text-align: right;
+            overflow-wrap: break-word;
+        }
+
+        .acciones-form {
+            display: flex;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f1f4;
+        }
+
+        .btn-eliminar {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background-color: var(--brand-red);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(200, 16, 46, 0.3);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-eliminar:hover:not(:disabled) {
+            background-color: var(--brand-red-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-eliminar:disabled {
             opacity: 0.6;
             cursor: not-allowed;
         }
 
-        a {
-            display: block;
-            text-align: center;
-            margin-top: 20px;
-            color: #1a1a1a;
+        .btn-volver {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 18px;
+            background-color: #f4f4f5;
+            color: var(--text-main);
             text-decoration: none;
-            font-weight: bold;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
         }
 
-        a:hover {
-            color: #cc0000;
-            text-decoration: underline;
+        .btn-volver:hover {
+            background-color: #e4e4e7;
         }
 
         #mensaje {
             text-align: center;
-            font-weight: bold;
+            font-weight: 600;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        footer {
+            background-color: var(--bg-dark);
+            color: #a1a1aa;
+            text-align: center;
+            padding: 20px;
+            font-size: 13.5px;
+            border-top: 1px solid #27272a;
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                flex-direction: column;
+                padding: 14px 0;
+                gap: 12px;
+            }
+
+            .menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .tarjeta-header {
+                padding: 22px;
+            }
+
+            .tarjeta-header h1 {
+                font-size: 24px;
+            }
+
+            .tarjeta-body {
+                padding: 22px;
+            }
+
+            .acciones-form {
+                flex-direction: column-reverse;
+            }
         }
     </style>
 </head>
 
 <body>
-    <h1>Eliminar libro</h1>
+    <nav>
+        <div class="navbar">
+            <a href="{% url 'lista_libros' %}" class="logo">
+                <span class="logo-badge" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </span>
+                Biblioteca
+            </a>
 
-    <form id="formEliminar">
-        <p id="confirmacion">Cargando información del libro...</p>
+            <div class="menu">
+                <a href="{% url 'lista_libros' %}">Libros</a>
+                <a href="{% url 'crear_libro' %}">Registrar libro</a>
 
-        <button type="submit" id="btnEliminar" disabled>
-            Sí, eliminar
-        </button>
-    </form>
+                <form method="POST" action="{% url 'logout' %}" class="form-logout" onsubmit="sessionStorage.removeItem('access');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
 
-    <p id="mensaje" role="status" aria-live="polite"></p>
+    <main>
+        <div class="contenedor-eliminar">
+            <a href="{% url 'lista_libros' %}" class="migas">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Volver al catálogo
+            </a>
 
-    <a href="{% url 'lista_libros' %}">
-        Volver al listado
-    </a>
+            <div class="tarjeta-eliminar">
+                <div class="tarjeta-header">
+                    <h1>Eliminar libro</h1>
+                    <p>Confirma que deseas retirar este ejemplar del catálogo.</p>
+                </div>
+
+                <div class="tarjeta-body">
+                    <div class="aviso-eliminar" role="alert">
+                        <span class="aviso-icono" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </span>
+                        <div>
+                            <p id="confirmacion">Cargando información del libro...</p>
+                            <p class="nota-irreversible">Esta acción es permanente y no se puede deshacer.</p>
+                        </div>
+                    </div>
+
+                    <div class="resumen-libro">
+                        <div class="resumen-fila">
+                            <span>Título:</span>
+                            <strong id="tituloLibro">Cargando...</strong>
+                        </div>
+                        <div class="resumen-fila">
+                            <span>Autor:</span>
+                            <strong id="autorLibro">Cargando...</strong>
+                        </div>
+                        <div class="resumen-fila">
+                            <span>ISBN:</span>
+                            <strong id="isbnLibro">Cargando...</strong>
+                        </div>
+                    </div>
+
+                    <form id="formEliminar">
+                        <div class="acciones-form">
+                            <a href="{% url 'lista_libros' %}" class="btn-volver">Cancelar</a>
+                            <button type="submit" class="btn-eliminar" id="btnEliminar" disabled>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                                    <path d="M10 11v6"></path>
+                                    <path d="M14 11v6"></path>
+                                </svg>
+                                Sí, eliminar libro
+                            </button>
+                        </div>
+                    </form>
+
+                    <p id="mensaje" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Sistema de Biblioteca · Proyecto Django
+    </footer>
 
     <script>
         const libroId = "{{ libro_id }}";
@@ -134,9 +508,7 @@
                 }
 
                 sessionStorage.setItem("access", datos.access);
-
                 return datos.access;
-
             } catch (error) {
                 console.error("Error al renovar el token:", error);
                 return null;
@@ -167,7 +539,6 @@
                 }
 
                 return await renovarAccessToken();
-
             } catch (error) {
                 console.error("Error al verificar el token:", error);
                 return await renovarAccessToken();
@@ -240,26 +611,23 @@
                 }
 
                 if (!respuesta.ok) {
-                    confirmacion.textContent =
-                        "No fue posible encontrar el libro seleccionado.";
+                    confirmacion.textContent = "No fue posible encontrar el libro seleccionado.";
                     boton.disabled = true;
                     return;
                 }
 
                 const libro = await respuesta.json();
 
-                confirmacion.innerHTML =
-                    `¿Estás seguro que deseas eliminar el libro
-                    <strong>"${escaparHTML(libro.titulo)}"</strong>?
-                    Esta acción no se puede deshacer.`;
+                confirmacion.innerHTML = `¿Estás seguro que deseas eliminar el libro <strong>"${escaparHTML(libro.titulo)}"</strong>?`;
+
+                document.getElementById("tituloLibro").textContent = libro.titulo;
+                document.getElementById("autorLibro").textContent = libro.autor;
+                document.getElementById("isbnLibro").textContent = libro.isbn;
 
                 boton.disabled = false;
-
             } catch (error) {
                 console.error(error);
-                confirmacion.textContent =
-                    "Error de conexión con el servidor.";
-
+                confirmacion.textContent = "Error de conexión con el servidor.";
                 boton.disabled = true;
             }
         }
@@ -288,10 +656,7 @@
                 if (respuesta.status === 204) {
                     mensaje.style.color = "green";
                     mensaje.textContent = "¡Libro eliminado correctamente!";
-
-                    confirmacion.textContent =
-                        "El libro fue eliminado exitosamente.";
-
+                    confirmacion.textContent = "El libro fue eliminado exitosamente.";
                     boton.textContent = "Eliminado";
 
                     setTimeout(() => {
@@ -310,20 +675,16 @@
                 }
 
                 mensaje.style.color = "red";
-                mensaje.textContent =
-                    datos.error || "No fue posible eliminar el libro.";
+                mensaje.textContent = datos.error || "No fue posible eliminar el libro.";
 
                 boton.disabled = false;
-                boton.textContent = "Sí, eliminar";
-
+                boton.textContent = "Sí, eliminar libro";
             } catch (error) {
                 console.error(error);
-
                 mensaje.style.color = "red";
                 mensaje.textContent = "Error de conexión con el servidor.";
-
                 boton.disabled = false;
-                boton.textContent = "Sí, eliminar";
+                boton.textContent = "Sí, eliminar libro";
             }
         });
 
