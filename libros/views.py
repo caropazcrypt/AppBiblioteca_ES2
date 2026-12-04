@@ -222,7 +222,8 @@ def editar_libro(request, id):
         return redirect("lista_libros")
 
     return render(request, "libros/editar_libro.html", {
-        "libro": libro
+        "libro": libro,
+        "libro_id": libro.id
     })
 
 
@@ -235,7 +236,8 @@ def eliminar_libro(request, id):
         return redirect("lista_libros")
 
     return render(request, "libros/eliminar_libro.html", {
-        "libro": libro
+        "libro": libro,
+        "libro_id": libro.id
     })
 
 
